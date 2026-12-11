@@ -1,0 +1,100 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'not - sound notifications for AI agents'
+description: 'Short notification sounds for AI agents: every event type gets its own distinct sound, audible from the next room.'
+---
+
+# 🔔 not
+
+**not** is a notification tool for AI agents. It ships a list of sounds prepared for the most common situations in agent work: a task was completed, something failed, or a question needs your answer.
+
+It needs no configuration: the sounds are built in, so you only tell the agent how to use the tool and you start getting sound notifications.
+
+This is useful when the agent runs tasks while you do other things near the computer — you hear the progress and the events that need your attention. No need to keep watching the screen; you walk back to the computer only when a sound tells you to.
+
+If the built-in sounds are not enough, `not` includes a full editor where you create your own: pads, tracker, recording, and macro-knobs in the terminal UI.
+
+Technically, `not` is a [CLI](https://en.wikipedia.org/wiki/Command-line_interface) + [TUI](https://en.wikipedia.org/wiki/Text-based_user_interface) written in [Rust](https://www.rust-lang.org/). No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
+
+## Installation
+
+### Pre-built binaries
+
+Download a pre-built executable for your operating system from the [Releases](https://github.com/Avaray/not/releases/latest) page. Each binary is a single portable file with the factory sounds embedded — no extra assets needed.
+
+Currently supported platforms:
+- **Linux** (x86_64)
+- **macOS** (Intel and Apple Silicon)
+- **Windows** (x86_64, Windows 10/11)
+
+### Using Cargo
+
+```bash
+cargo install not
+```
+
+On Linux you need ALSA headers to compile: `sudo apt-get install libasound2-dev pkg-config`.
+
+## Usage
+
+```
+not <name> [...]        Play one or more commands/melodies by name
+not                     List your commands
+not --tui               Open the composer (pads, tracker, settings)
+not --stop              Silence everything
+```
+
+Silence means success; a non-zero exit code means an error (unknown name, unreadable data, daemon failure).
+
+| Flag | Description |
+|------|-------------|
+| `--wait` | Block until the sound has fully played |
+| `--stop` | Clear the queue and silence the current sound |
+| `--repeat N`, `--gap MS` | Repeat count and gap between repeats |
+| `--volume 0-1` | Volume for this call |
+| `--render NAME -o FILE` | Render a melody to WAV without playing it |
+| `--export/--import` | Share melodies, sounds and presets as JSON |
+| `--list-json` | List commands as JSON (for scripts and agents) |
+| `--data-dir DIR` | Use this data directory (`NOT_DATA_DIR` env works too) |
+
+### For AI agents
+
+Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:
+
+```markdown
+## Sound notifications (`not`)
+
+`not` plays short notification sounds. I may be away from the screen (another room); sounds tell me what is going on.
+
+Rules:
+1. Play a sound with `not <name>`. Silence means success; non-zero exit means error.
+2. List available names with `not` (or `not --list-json` for JSON).
+3. Play `startup` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
+4. Use `info` for neutral progress pings, at most a few per task.
+5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
+6. Run `not --stop` to silence all queued sounds.
+7. In fish shell the binary is `notsound` (`not` is a fish builtin).
+
+Never:
+- Play more than one sound per step; never spam after every command.
+- Ignore a non-zero exit: it means an unknown name — list names and retry.
+- Use sounds as the only status report; still write the text summary.
+```
+
+### Interactive TUI
+
+`not --tui` opens three views: **Manager** (commands and melodies), **Create** (12 pads, tracker, live recording, macro-knobs), and **Library** (built-in factory sounds). Switch with `1`/`2`/`3`, press `?` for the key cheat-sheet. The layout adapts to small terminals (usable at 80×24) and the mouse works on pads and tracker cells.
+
+### Notes
+
+- In [fish shell](https://fishshell.com/) use `notsound` instead of `not` (`not` is a fish builtin); both binaries are identical.
+- All data lives in one directory: `~/.config/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS).
+- On Linux, [PipeWire](https://pipewire.org/) or PulseAudio is recommended so the TUI and the daemon can play at the same time.
+
+### Changelog
+
+All notable changes to this project will be documented in the [CHANGELOG.md](https://github.com/Avaray/not/blob/HEAD/CHANGELOG.md) file.
+
+### License
+
+This project is licensed under the [MIT](https://github.com/Avaray/not/blob/HEAD/LICENSE) License.
