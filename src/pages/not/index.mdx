@@ -12,7 +12,9 @@ It needs no configuration: the sounds are built in, so you only tell the agent h
 
 This is useful when the agent runs tasks while you do other things near the computer — you hear the progress and the events that need your attention. No need to keep watching the screen; you walk back to the computer only when a sound tells you to.
 
-If the built-in sounds are not enough, `not` includes a full editor where you create your own: pads, tracker, recording, and macro-knobs in the terminal UI.
+If the built-in sounds are not enough, `not` includes a full editor where you create your own: a step sequencer, a tracker, and a track voice editor with macro-knobs in the terminal UI.
+
+![](screenshot.png)
 
 Technically, `not` is a [CLI](https://en.wikipedia.org/wiki/Command-line_interface) + [TUI](https://en.wikipedia.org/wiki/Text-based_user_interface) written in [Rust](https://www.rust-lang.org/). No audio files to manage: every sound is a small JSON melody rendered by a built-in synth, and a background daemon queues overlapping sounds.
 
@@ -40,11 +42,11 @@ On Linux you need ALSA headers to compile: `sudo apt-get install libasound2-dev 
 ```
 not <name> [...]        Play one or more commands/melodies by name
 not                     List your commands
-not --tui               Open the composer (pads, tracker, settings)
+not --tui               Open the composer (studio, tracker, voice editor)
 not --stop              Silence everything
 ```
 
-Silence means success; a non-zero exit code means an error (unknown name, unreadable data, daemon failure).
+Silence means success; exit code is 0 on success, 1 on unknown name or bad usage, 2 when audio is unavailable, 3 on corrupt `config.json`.
 
 | Flag | Description |
 |------|-------------|
@@ -53,7 +55,7 @@ Silence means success; a non-zero exit code means an error (unknown name, unread
 | `--repeat N`, `--gap MS` | Repeat count and gap between repeats |
 | `--volume 0-1` | Volume for this call |
 | `--render NAME -o FILE` | Render a melody to WAV without playing it |
-| `--export/--import` | Share melodies, sounds and presets as JSON |
+| `--export/--import` | Share melodies and sounds as JSON |
 | `--list-json` | List commands as JSON (for scripts and agents) |
 | `--data-dir DIR` | Use this data directory (`NOT_DATA_DIR` env works too) |
 
@@ -64,30 +66,26 @@ Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress w
 ```markdown
 ## Sound notifications (`not`)
 
-`not` plays short notification sounds. I may be away from the screen (another room); sounds tell me what is going on.
+`not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away; sounds tell me what is going on.
+
+To play a notification, pass the right sound name to the tool, e.g. `not done` when you finish a task. Silence means success.
 
 Rules:
-1. Play a sound with `not <name>`. Silence means success; non-zero exit means error.
-2. List available names with `not` (or `not --list-json` for JSON).
-3. Play `startup` when starting a long task, `done` when finishing it, `question` when blocked on my answer, `error` when a step fails, `warning` when something looks suspicious but you continue.
-4. Use `info` for neutral progress pings, at most a few per task.
-5. Add `--wait` when the sound must finish before you continue (right before asking me a question).
-6. Run `not --stop` to silence all queued sounds.
-7. In fish shell the binary is `notsound` (`not` is a fish builtin).
-
-Never:
-- Play more than one sound per step; never spam after every command.
-- Ignore a non-zero exit: it means an unknown name — list names and retry.
-- Use sounds as the only status report; still write the text summary.
+- Play `start` when starting a long task, `done` when finishing it.
+- Play `step` when finishing one stage of a longer task, at most a few per task.
+- Play `question` when asking me something.
+- Play `error` when you hit a real problem, `warning` when something looks suspicious but you continue.
+- Never ignore a non-zero exit: it means that sound does not exist. Run `not` (or `not --list-json`) to list available sounds, then retry.
+- Never use sounds as the only status report; still write the text summary.
 ```
 
 ### Interactive TUI
 
-`not --tui` opens three views: **Manager** (commands and melodies), **Create** (12 pads, tracker, live recording, macro-knobs), and **Library** (built-in factory sounds). Switch with `1`/`2`/`3`, press `?` for the key cheat-sheet. The layout adapts to small terminals (usable at 80×24) and the mouse works on pads and tracker cells.
+`not --tui` opens three views: **Manager** (commands and melodies), **Create** (a DAW-style studio with a 6-track step grid, transport bar and Piano/Voice/Song/Tracker panels), and **Library** (31 built-in melodies and 14 sounds). Switch with `1`/`2`/`3`, press `?` for the key cheat-sheet. The layout adapts to small terminals (usable at 80×24); click to paint notes, drag to draw/erase, or use the keyboard only.
 
 ### Notes
 
-- In [fish shell](https://fishshell.com/) use `notsound` instead of `not` (`not` is a fish builtin); both binaries are identical.
+- In [fish shell](https://fishshell.com/) run `command not ...` instead of `not ...` (`not` is a fish builtin); alternatively add `abbr --add not command not` to your `config.fish`.
 - All data lives in one directory: `~/.config/not` (Linux), `%APPDATA%\not` (Windows), `~/Library/Application Support/not` (macOS).
 - On Linux, [PipeWire](https://pipewire.org/) or PulseAudio is recommended so the TUI and the daemon can play at the same time.
 
