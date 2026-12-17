@@ -22,4 +22,15 @@ const articles = defineCollection({
     }),
 });
 
-export const collections = { articles };
+const projects = defineCollection({
+  loader: glob({
+    base: "./src/projects",
+    pattern: "**/*.{md,mdx}",
+  }),
+  schema: z.object({
+    description: z.string(),
+    title: z.string(),
+  }),
+});
+
+export const collections = { articles, projects };

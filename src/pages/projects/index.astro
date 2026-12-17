@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+
+import PageLayout from '@/layouts/PageLayout.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.id.localeCompare(b.id));
+---
+
+<PageLayout title='Projects' description='My projects: Cardstack, IME, not, and Syncore.'>
+  <div class='flex flex-col gap-(--clampography-spacing-xs)'>
+    {
+      projects.map((project, index) => (
+        <>
+          <a href={`/${project.id}/`} class='block no-underline py-4'>
+            <article>
+              <h2 class='mb-2'>{project.data.title}</h2>
+              <p class='text-clampography-text font-normal'>{project.data.description}</p>
+            </article>
+          </a>
+          {index < projects.length - 1 && (
+            <hr class='border-t-2 border-dashed border-clampography-text/20 bg-clampography-background m-0' />
+          )}
+        </>
+      ))
+    }
+  </div>
+</PageLayout>
