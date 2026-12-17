@@ -19,12 +19,12 @@
         "@astrojs/rss": "^4.0.20",
         "@astrojs/sitemap": "^3.7.8",
         "@tailwindcss/vite": "^4.3.5",
-        "@types/react": "^19.3.3",
+        "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
-        "astro": "^7.5.1",
+        "astro": "^7.5.2",
         "astro-iconify-component": "^0.1.0-beta.4",
         "clampography": "^2.1.1",
-        "marked": "^18.4.1",
+        "marked": "^18.4.2",
         "playwright": "^1.66.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -33,7 +33,7 @@
         "unist-util-visit": "^5.2.0"
     },
     "devDependencies": {
-        "@swc/html": "^1.16.30",
+        "@swc/html": "^1.16.31",
         "asciinema-player": "^3.19.0",
         "daisyui": "^5.8.3",
         "vite-plugin-qrcode": "^0.4.1"
