@@ -27,7 +27,7 @@ Download a pre-built executable for your operating system from the [Releases](ht
 Currently supported platforms:
 - **Linux** (x86_64)
 - **macOS** (Intel and Apple Silicon)
-- **Windows** (x86_64, Windows 10/11)
+- **Windows** (x86_64 and ARM64, Windows 10/11)
 
 ### Using Cargo
 
@@ -64,19 +64,7 @@ Silence means success; exit code is 0 on success, 1 on unknown name or bad usage
 Give your agent the block below (e.g. in `AGENTS.md`) so it announces progress with sounds:
 
 ```markdown
-## Sound notifications (`not`)
-
-`not` is a command you can use to notify me with sound signals about individual stages of your work. I may be away; sounds tell me what is going on.
-
-To play a notification, pass the right sound name to the tool, e.g. `not done` when you finish a task. Silence means success.
-
-Rules:
-- Play `start` when starting a long task, `done` when finishing it.
-- Play `step` when finishing one stage of a longer task, at most a few per task.
-- Play `question` when asking me something.
-- Play `error` when you hit a real problem, `warning` when something looks suspicious but you continue.
-- Never ignore a non-zero exit: it means that sound does not exist. Run `not` (or `not --list-json`) to list available sounds, then retry.
-- Never use sounds as the only status report; still write the text summary.
+- Notify the owner of work progress with sound via the `not` CLI (`not start|step|done|question|warning|error`; silence means success, non-zero means unknown name → run `not --list-json`). Never the only status report; still write text summaries.
 ```
 
 ### Interactive TUI
