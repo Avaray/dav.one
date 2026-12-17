@@ -3,7 +3,11 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import ArticleLayout from '@layouts/ArticleLayout.astro';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('articles');
+  const articles = await getCollection('articles', ({ data }) => {
+    const hideDrafts =
+      import.meta.env.PROD || String(import.meta.env.PRODUCTION_BUILD) === 'true';
+    return hideDrafts ? data.draft !== true : true;
+  });
   const projects = await getCollection('projects');
   return [
     ...articles.map((entry) => ({
