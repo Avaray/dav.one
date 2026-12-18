@@ -1,0 +1,70 @@
+---
+/**
+ * Accepts either an Iconify name (e.g. "game-icons:atom") or a local SVG
+ * path inside src (e.g. "/src/projects/cardstack/icon.svg"). Local SVGs
+ * are inlined with preserveAspectRatio="xMidYMid meet" so the caller's
+ * size classes form a fixed box the artwork letterboxes into instead of
+ * stretching the layout, and hex fills become currentColor like Iconify
+ * icons, so the usual text/fill color classes keep applying.
+ */
+import IconifyIcon from 'astro-iconify-component';
+
+type Props = {
+  name: string;
+  class?: string;
+  className?: string;
+  title?: string;
+  'aria-hidden'?: string | boolean;
+  focusable?: string | boolean;
+  [key: string]: unknown;
+};
+
+const { name, class: classProp, className, title, focusable, ...rest } = Astro.props;
+const ariaHidden = Astro.props['aria-hidden'];
+const classes = [classProp, className].filter(Boolean).join(' ');
+const isLocal = name.startsWith('/src/') && name.endsWith('.svg');
+
+const localIcons = import.meta.glob<string>('/src/**/*.svg', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+
+function loadLocalIcon(path: string): string | undefined {
+  const raw = localIcons[path];
+  if (!raw) {
+    console.warn(`AppIcon: missing local icon ${path}`);
+    return undefined;
+  }
+  let svg = raw
+    .replace(/<\?xml[\s\S]*?\?>/, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/fill:#[0-9a-fA-F]+/g, 'fill:currentColor')
+    .replace(/fill="#[0-9a-fA-F]+"/g, 'fill="currentColor"');
+  svg = svg.replace(/<svg([^>]*)>/, (_match, attrs: string) => {
+    let a = attrs;
+    if (/\bviewBox=/.test(a)) {
+      a = a.replace(/\swidth="[^"]*"/, '').replace(/\sheight="[^"]*"/, '');
+    }
+    if (!/\bpreserveAspectRatio=/.test(a)) a += ' preserveAspectRatio="xMidYMid meet"';
+    a = /\bclass="([^"]*)"/.test(a)
+      ? a.replace(/\bclass="([^"]*)"/, `class="$1 ${classes}"`)
+      : `${a} class="${classes}"`;
+    if (ariaHidden !== undefined) a += ` aria-hidden="${ariaHidden}"`;
+    if (focusable !== undefined) a += ` focusable="${focusable}"`;
+    return `<svg${a}>`;
+  });
+  if (title) svg = svg.replace(/(<svg[^>]*>)/, `$1<title>${title}</title>`);
+  return svg;
+}
+
+const localSvg = isLocal ? loadLocalIcon(name) : undefined;
+---
+
+{
+  localSvg ? (
+    <Fragment set:html={localSvg} />
+  ) : (
+    !isLocal && <IconifyIcon name={name} class={classes} title={title} focusable={focusable} {...rest} />
+  )
+}
