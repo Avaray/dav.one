@@ -38,9 +38,18 @@ function loadLocalIcon(path: string): string | undefined {
   }
   let svg = raw
     .replace(/<\?xml[\s\S]*?\?>/, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  // Keep <defs> (masks, gradients) untouched: rewriting hex fills there
+  // would corrupt mask luminance values.
+  let defs = '';
+  svg = svg.replace(/<defs>[\s\S]*?<\/defs>/g, (match) => {
+    defs += match;
+    return '';
+  });
+  svg = svg
     .replace(/fill:#[0-9a-fA-F]+/g, 'fill:currentColor')
     .replace(/fill="#[0-9a-fA-F]+"/g, 'fill="currentColor"');
+  if (defs) svg = svg.replace(/(<svg[^>]*>)/, `$1${defs}`);
   svg = svg.replace(/<svg([^>]*)>/, (_match, attrs: string) => {
     let a = attrs;
     if (/\bviewBox=/.test(a)) {

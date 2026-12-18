@@ -2,23 +2,48 @@
 <!-- Foreground layer of CARDSTACK_YCM.svg, cropped, no background.
      Plain SVG: no Inkscape metadata, no filters (flutter_svg ignores
      feFlood/feComposite anyway). Regenerate from the base file if the
-     glyph changes (keep the same viewBox crop). -->
+     glyph changes (keep the same viewBox crop).
+     Local addition for dav.one: masks cut a transparent gap along the
+     upper card's outline (expanded by a 6-unit stroke) out of the cards
+     below, so the three layers stay readable in a single color.
+     Reapply after regenerating from the base file. -->
 <svg
    width="60"
    height="64"
    viewBox="24 22 60 64"
    version="1.1"
    xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <mask id="cardstack-gap-middle" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+      <rect x="0" y="0" width="108" height="108" fill="#ffffff"/>
+      <path
+         d="M 29.958371,42.262993 56.828427,26.749565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,54.510436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,46.345473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
+         fill="#000000" stroke="#000000" stroke-width="6"/>
+    </mask>
+    <mask id="cardstack-gap-bottom" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+      <rect x="0" y="0" width="108" height="108" fill="#ffffff"/>
+      <path
+         d="M 29.958371,55.632993 56.828427,40.119565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,67.880436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,59.715473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
+         transform="rotate(180,54.000003,54.000001)"
+         fill="#000000" stroke="#000000" stroke-width="6"/>
+      <path
+         d="M 29.958371,42.262993 56.828427,26.749565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,54.510436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,46.345473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
+         fill="#000000" stroke="#000000" stroke-width="6"/>
+    </mask>
+  </defs>
   <g id="foreground">
     <path
        id="card-bottom"
+       mask="url(#cardstack-gap-bottom)"
        style="fill:#c2347f;fill-opacity:1"
        d="M 29.958371,69.002993 56.828427,53.489565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,81.250436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,73.085473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z" />
-    <path
-       id="card-middle"
-       style="fill:#2b9bc9;fill-opacity:1"
-       d="M 29.958371,55.632993 56.828427,40.119565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,67.880436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,59.715473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
-       transform="rotate(180,54.000003,54.000001)" />
+    <g mask="url(#cardstack-gap-middle)">
+      <path
+         id="card-middle"
+         style="fill:#2b9bc9;fill-opacity:1"
+         d="M 29.958371,55.632993 56.828427,40.119565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,67.880436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,59.715473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
+         transform="rotate(180,54.000003,54.000001)" />
+    </g>
     <path
        id="card-top"
        style="fill:#e8d44d;fill-opacity:1"
