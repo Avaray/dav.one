@@ -28,8 +28,11 @@ const projects = defineCollection({
     pattern: "**/*.{md,mdx}",
   }),
   schema: z.object({
+    created: z.coerce.date(),
     description: z.string(),
+    icon: z.string().optional(),
     title: z.string(),
+    updated: z.coerce.date().optional(),
   }),
 });
 

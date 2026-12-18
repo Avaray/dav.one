@@ -10,8 +10,11 @@ const articles = await getCollection('articles', ({ data }) => {
     import.meta.env.PROD || String(import.meta.env.PRODUCTION_BUILD) === 'true';
   return hideDrafts ? data.draft !== true : true;
 });
+const projects = await getCollection('projects');
 
-const sortedArticles = [...articles].sort((a, b) => {
+const entries = [...articles, ...projects];
+
+const sortedEntries = entries.sort((a, b) => {
   const dateA = new Date(a.data.updated || a.data.created).getTime();
   const dateB = new Date(b.data.updated || b.data.created).getTime();
   return dateB - dateA;
@@ -21,10 +24,10 @@ const sortedArticles = [...articles].sort((a, b) => {
 <PageLayout title={siteTitle} description={siteDescription}>
   <div class='flex flex-col gap-(--clampography-spacing-xs)'>
     {
-      sortedArticles.map((article, index) => (
+      sortedEntries.map((entry, index) => (
         <>
-          <IndexEntry article={article} />
-          {index < sortedArticles.length - 1 && (
+          <IndexEntry entry={entry} />
+          {index < sortedEntries.length - 1 && (
             <hr class='border-t-2 border-dashed border-clampography-text/20 bg-clampography-background m-0' />
           )}
         </>

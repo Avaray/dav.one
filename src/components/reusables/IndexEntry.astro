@@ -1,31 +1,32 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Icon from 'astro-iconify-component';
+import Icon from '@reusables/AppIcon.astro';
 
 interface Props {
-  article: CollectionEntry<'articles'>;
+  entry: CollectionEntry<'articles'> | CollectionEntry<'projects'>;
 }
 
-const { article } = Astro.props;
+const { entry } = Astro.props;
+const icon = 'icon' in entry.data ? entry.data.icon : undefined;
 ---
 
-<a href={`/${article.id}/`} aria-label={article.data.title} class='block no-underline py-4'>
+<a href={`/${entry.id}/`} aria-label={entry.data.title} class='block no-underline py-4'>
   <div class='flex flex-row gap-2'>
-    <div class='max-md:hidden flex flex-col items-center min-w-36 min-h-36 text-center rounded-lg aspect-square'>
-      <Icon name={article.data.icon} class='mx-6 h-32 w-32 text-link *:fill-current mt-4' aria-hidden='true' />
-    </div>
+    {
+      icon && (
+        <div class='max-md:hidden flex w-36 h-36 shrink-0 flex-col items-center aspect-square text-center rounded-lg'>
+          <Icon name={icon} class='mx-6 h-32 w-32 shrink-0 text-link *:fill-current mt-4' aria-hidden='true' />
+        </div>
+      )
+    }
 
     <article>
       <h2 class='mb-2 flex items-center gap-3' aria-hidden='true'>
-        <Icon
-          name={article.data.icon}
-          class='md:hidden shrink-0 w-[2.5em] h-[2.5em] *:fill-clampography-primary'
-          aria-hidden='true'
-        />
-        <span>{article.data.title}</span>
+        {icon && <Icon name={icon} class='md:hidden shrink-0 w-[2.5em] h-[2.5em] *:fill-clampography-primary' aria-hidden='true' />}
+        <span>{entry.data.title}</span>
       </h2>
       <p class='text-clampography-text font-normal' aria-hidden='true'>
-        {article.data.description}
+        {entry.data.description}
       </p>
     </article>
   </div>
