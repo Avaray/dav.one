@@ -1,0 +1,84 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'Stable Diffusion Simple Wildcards'
+description: 'A small, curated collection of wildcard text files for Stable Diffusion, made mainly for realistic scenes with people — a few memorable files instead of thousands.'
+icon: 'game-icons:healing'
+created: '2026-12-19'
+updated: '2026-12-19'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+import ImagePreview from '@reusables/ImagePreview.astro';
+import animationUrl from './animation.webp?url';
+
+<ImagePreview />
+
+<HeadingWithIcon icon="game-icons:spell-book" title="Stable Diffusion Simple Wildcards" />
+
+**Wildcards** in this collection are mainly created for realistic scenes with people, though they can be used for other types of art as well. They give you inspiration and boost your creativity — and since I work with them myself, I catch problematic keywords and remove them, sometimes adding new ones or entire files.
+
+The main idea is to not overcomplicate things: dealing with thousands of weirdly named wildcards may be overwhelming. It is better to have a few that you **can remember** and **use effectively**.
+
+<img src={animationUrl} alt="Example of wildcards in use" style="width: 100%; height: auto;" loading="lazy" decoding="async" />
+
+## Usage
+
+A wildcard is essentially a file containing a list of keywords. If you have a file named `colors.txt`, you can use it in your prompt as `__colors__` and Stable Diffusion will replace it with a random keyword from that file:
+
+> photography of `__nationalities__` woman, wearing `__colors__` `__clothes_upper__`, standing in `__locations__`
+
+becomes e.g.:
+
+> photography of **Spanish** woman, wearing **black dress**, standing in **restaurant**
+
+Some UIs support extra syntax on top of the basic form — variables to reuse one drawn value several times (`${c=__colors__}`), or multiple values from one wildcard (`{4$$__colors__}`) in extensions like sd-dynamic-prompts.
+
+## Preparation
+
+| UI | Wildcard support | Wildcard directory |
+|---|---|---|
+| Forge and other WebUI-based UIs | via the [sd-dynamic-prompts](https://github.com/adieyal/sd-dynamic-prompts) extension (restart the UI after installing) | `extensions/sd-dynamic-prompts/wildcards/` |
+| ComfyUI | via a custom node, e.g. `ImpactWildcardProcessor` from [ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack) | `custom_nodes/ComfyUI-Impact-Pack/custom_wildcards/` |
+| Fooocus | built in | `wildcards/` |
+
+## Installation
+
+Copy the wildcard `.txt` files into the directory for your UI (see Preparation above), or download them automatically from the proper directory — e.g. with wget:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/Avaray/stable-diffusion-simple-wildcards/sdxl/scripts/download.sh | bash -s -- wget sdxl
+```
+
+See [DOWNLOAD.md](https://github.com/Avaray/stable-diffusion-simple-wildcards/blob/sdxl/docs/DOWNLOAD.md) in the repository for more download methods (curl, aria2c).
+
+## Available wildcards
+
+17 files with 8,880 entries in total:
+
+| File | Entries | Example |
+|---|---|---|
+| `angles.txt` | 25 | bird's eye view |
+| `artists.txt` | 833 | Aaron Horkey, illustration, b&w, usa |
+| `artists2.txt` | 4,388 | A. J. Casson, watercolor, landscape |
+| `artists2_tagged.txt` | 2,451 | A. J. Casson, watercolor, landscape (tagged variant) |
+| `camera_films.txt` | 83 | Adox CMS 20 II |
+| `cameras.txt` | 47 | Canon EOS 5D Mark IV with Canon EF 24-70mm lens |
+| `clothes_bottom.txt` | 108 | ankle socks |
+| `clothes_upper.txt` | 89 | asymmetrical top |
+| `colors.txt` | 51 | aqua |
+| `emotions.txt` | 35 | amused |
+| `hairstyles.txt` | 144 | 1970s long cut |
+| `jobs.txt` | 97 | athlete |
+| `lighting.txt` | 46 | accent lighting |
+| `locations.txt` | 167 | abandoned building |
+| `materials.txt` | 49 | acrylic, synthetic fiber |
+| `nationalities.txt` | 208 | Afghan |
+| `weather.txt` | 59 | arctic chill, bitter cold |
+
+## Notes
+
+- **Pony Diffusion checkpoints** may not work with some of these wildcards: they were trained on completely different data and lack knowledge about many things — `nationalities`, `artists`, `cameras` and `camera_films` most likely will not work at all. For realistic scenes use good checkpoints focused on real people (the README recommends e.g. RealVis, WildCardX, ZavyChromaXL or _CHINOOK_, all SDXL 1.0).
+
+## Sources
+
+The lists were compiled from several community sources credited in the repository — among them a Reddit list of nationalities and lighting types, the Stable Diffusion Cheat-Sheet and SDXL artist studies for artists/cameras/films, and character lists by etude2k. Full credits are in the [repository](https://github.com/Avaray/stable-diffusion-simple-wildcards), where you can also fork, edit the files and submit a pull request if something is missing or should be removed. No license file is published in the repository.
