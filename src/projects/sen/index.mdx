@@ -1,0 +1,46 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'sen - secure encrypted notepad'
+description: 'Local-first Rust notepad with keyfile-only authentication: documents encrypted with XChaCha20-Poly1305 and Argon2id, decryptable only with physical access to your keyfile.'
+icon: 'at-icons:notepad'
+created: '2026-12-19'
+updated: '2026-12-19'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+
+<HeadingWithIcon icon="at-icons:notepad" title="SEN" />
+
+**sen** is a local-first desktop application built in [Rust](https://rust-lang.org/), focused on security. It uses **keyfile-only authentication** instead of passwords, ensuring that your documents cannot be decrypted without physical access to your unique keyfile.
+
+![Screenshot of the SEN desktop app](screenshot.jpg)
+
+## How encryption works
+
+- **Document encryption:** notes are encrypted as `.sen` files with **XChaCha20-Poly1305** (AEAD, via the `orion` crate). The key is derived with **Argon2id** from the SHA-256 hash of your keyfile plus a random per-file salt.
+- **Keyfile verification:** the hash of your keyfile is stored inside the encrypted payload and checked after decryption, before any content is shown.
+- **Stealth mode:** optionally removes the recognizable `SEN1` magic marker, so files do not stand out to format-specific scanners or hex editors.
+- **History inside the document:** edit history snapshots and an autosave slot travel inside the encrypted file itself.
+- **Protected configuration:** paths remembered by the app (your keyfile location, the opened file-tree directory) are encrypted in `config.toml` with AES-256-GCM, using a master key wrapped with machine-bound entropy (HKDF), so the config cannot simply be copied to another machine.
+
+## Platform support
+
+| Platform | Architecture | Security backend |
+|---|---|---|
+| Windows | x86_64 | Windows Credential Manager |
+| Linux | x86_64 | libsecret / KWallet |
+| macOS | Universal (x86_64 / Apple Silicon) | Keychain Access |
+| Android | ARM64 / x86 | Android Keystore & biometrics (early stage) |
+
+Desktop SEN is a single self-contained binary — no installation required, just download and run. On Linux it requires a running secret service daemon (e.g. `gnome-keyring` or `kwallet`).
+
+See the [encryption architecture](https://github.com/Avaray/secure-encrypted-notepad/blob/main/docs/encryption_architecture.md) and [development guide](https://github.com/Avaray/secure-encrypted-notepad/blob/main/docs/development.md) in the repository for technical details.
+
+## Notes
+
+- **sen** is still in development. While the core functionality for Desktop is in place, the Android version is in an early stage of development and most features do not work yet. The Android version is an experiment — an attempt to create an app in Rust on Android, out of pure curiosity about how apps are made in Rust on Android.
+- **Losing or modifying your keyfile means permanently losing access to your encrypted files.** So always back up your keyfiles securely and use the app at your own risk.
+
+## License
+
+Licensed under the [MIT License](https://github.com/Avaray/secure-encrypted-notepad/blob/main/LICENSE) — source on [GitHub](https://github.com/Avaray/secure-encrypted-notepad).
