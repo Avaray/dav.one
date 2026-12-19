@@ -1,10 +1,10 @@
 ---
 layout: '@layouts/BasicLayout.astro'
 title: 'ime - image metadata editor'
-description: 'A fast, lightweight CLI for reading, writing, and wiping image metadata, with JSON input and output.'
+description: 'Fast, lightweight CLI for reading, writing and wiping image metadata, with agent-friendly JSON input and output.'
 icon: 'twemoji:dna'
 created: '2026-09-22'
-updated: '2026-12-17'
+updated: '2026-12-18'
 ---
 
 {/* import Terminal from "@reusables/AsciinemaPlayer.astro" */}
@@ -47,7 +47,7 @@ cargo install ime
 
 If you work in the [JavaScript ecosystem](https://stateofjs.com/en-US), you are probably familiar with package managers such as [NPM](https://docs.npmjs.com/downloading-and-installing-packages-globally), [PNPM](https://pnpm.io/global-packages), [Bun](https://bun.com/docs/pm/cli/install#global-packages), and others. You can use them to install `@avaray/ime` globally or run it without installing it. The installed executable is always called `ime`.
 
-```bash
+```bash [2,5]
 # Install globally using NPM
 npm install -g @avaray/ime
 
@@ -57,10 +57,15 @@ bunx @avaray/ime photo.jpg
 
 ## Usage
 
-```
-ime <file> [OPTIONS]         Read or modify a single file (use - for stdin)
-ime <dir> [--recursive]      Process every supported image in a directory
-ime [--tui] [<path>]         Open the interactive TUI (defaults to current directory)
+```bash [2,5,8]
+# Read or modify a single file (use - for stdin)
+ime <file> [OPTIONS]      
+
+# Process every supported image in a directory
+ime <dir> [--recursive]    
+
+# Open the interactive TUI (defaults to current directory)
+ime [--tui] [<path>]         
 ```
 
 | Flag | Short | Description |
@@ -120,7 +125,7 @@ Values keep their native EXIF shape: rationals stay as `"numerator/denominator"`
 
 `--set` deep-merges a JSON object into the file's metadata: keys present in the input overwrite the corresponding value, and everything else is left untouched. Repeat the flag to apply several payloads in order.
 
-```bash
+```bash [2,5,8,11,12]
 # Tag a photo (JSON5 syntax: unquoted keys, single quotes, trailing commas)
 ime photo.jpg --set "{exif: {Artist: 'Jan Kowalski'}, custom: {UserComment: {rating: 5}}}"
 
@@ -139,7 +144,7 @@ ime photo.jpg --set @tags.json
 
 Removes every standard EXIF tag, every custom key, the ICC color profile, and any other removable metadata, in-place by default.
 
-```bash
+```bash [2,5]
 # Strip everything, keeping only the pixels
 ime photo.jpg --wipe
 
@@ -196,10 +201,15 @@ A single bad file never stops the batch: it is reported on stderr, the rest cont
 
 `ime` includes a built-in terminal UI for browsing directories and editing metadata visually.
 
-```bash
-ime                  # browse the current directory
-ime ./photos --tui   # browse a directory
-ime photo.jpg -t     # open with a file pre-selected
+```bash [2,5,8]
+# Browse the current directory
+ime
+
+# Browse a directory
+ime ./photos --tui
+
+# Open with a file pre-selected
+ime photo.jpg -t
 ```
 
 | Keys | Action |
@@ -233,7 +243,7 @@ Only **PNG**, **JPEG**, and **WebP** are supported. Formats are detected by magi
 
 ### Notes
 
-- `ime` was originally created as a dependency for my custom [ComfyUI](https://github.com/comfy-org/ComfyUI) node collection, which is not publicly available yet.
+- `ime` was originally created as a core dependency for [Honda Nodes](/honda-nodes)
 - I do not plan to expand metadata-writing support to additional file formats, especially video formats.
 
 ### Changelog
