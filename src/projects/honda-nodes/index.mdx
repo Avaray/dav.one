@@ -22,33 +22,38 @@ At its core is the integrated [ime](/ime/) tool for secure, lossless metadata op
 
 ## Features
 
-- **Metadata (core):** extract, write and convert image metadata securely without touching image pixels, with native integration of the fast `ime` backend.
+- **Metadata (core):** extract, write, wipe, copy and convert image metadata securely without touching image pixels, with native integration of the fast `ime` backend — plus metadata diffing and ComfyUI workflow embed/extract.
 - **Image:** custom load and save nodes with built-in metadata support and watermarking.
 - **JSON:** parsing and manipulation of complex metadata structures — get/set/delete keys, merge, validate, preview.
-- **Text:** manipulation for formatting prompts and tags — concatenate, replace, split, switches, regex match, preview.
-- **File system:** native file and directory operations for managing batches.
-- **Array:** splitting, joining, filtering and indexing newline-separated arrays.
-- **Tools:** bulk file downloading directly from the node graph, plus console printing for debugging.
+- **Text:** manipulation for formatting prompts and tags — concatenate, replace, split, switches, regex and fuzzy match, preview.
+- **File system:** native file and directory operations for managing batches, plus folder watching, batch metadata application and metadata-driven renaming.
+- **Array:** splitting, joining, filtering, sorting and indexing newline-separated arrays.
+- **Tools:** bulk file downloading (with optional SHA-256 verification) and HTTP requests directly from the node graph, plus console printing for debugging.
 - **Logic:** control-flow nodes are planned.
 
 ## Available nodes
 
-The pack currently ships **45 nodes** in seven categories.
+The pack currently ships **55 nodes** in seven categories.
 
 ### Metadata
 
 | Node | Description |
 |---|---|
-| Extract Metadata | Extracts metadata from image and video files using the `ime` CLI tool. |
-| Write Metadata | Injects metadata tags into an image file using `ime`; accepts a JSON object, in-place by default or to an output path. |
+| Extract Metadata | Extracts metadata from an image file using the `ime` Python module; also outputs a file-info summary (format, dimensions, size). |
+| Write Metadata | Injects metadata tags into an image file using `ime`; accepts a JSON object, in-place by default or to an output path, and can wipe selected keys before writing. |
+| Wipe Metadata | Removes all metadata from an image file using `ime`, in-place or into an output copy; supports a dry-run mode. |
+| Copy Metadata | Copies all metadata from a source image to a target image using `ime`. |
+| Metadata Diff | Compares two metadata JSON strings and reports added, removed and changed keys. |
+| Extract ComfyUI Workflow | Extracts the ComfyUI workflow JSON embedded in an image's metadata. |
+| Embed ComfyUI Workflow | Embeds a ComfyUI workflow JSON into an image's metadata. |
 | Convert Metadata Format | Translates the internal structure of metadata JSON to match a target file format (e.g. converting PngText to UserComment and vice versa). |
 
 ### Image
 
 | Node | Description |
 |---|---|
-| Load Image | Loads an image from the input folder and outputs the image data, mask, file path, metadata as JSON, and its format. |
-| Save Image | Saves an image to disk in one or multiple formats, optionally with a watermark and injected JSON metadata. |
+| Load Image | Loads an image from the input folder and outputs the image data, mask, file path, metadata as JSON, its format, width and height. |
+| Save Image | Saves an image to disk in one or multiple formats, optionally with a watermark, injected JSON metadata, or metadata copied from a source image. |
 | Preview Image | Displays an image on the canvas and passes it through for further processing. |
 | Image Watermark | Creates a watermark from a PNG/image file (supports transparency). Connect to Save Image. |
 | Text Watermark | Creates a text watermark with full font and style control. Connect to Save Image. |
@@ -58,7 +63,7 @@ The pack currently ships **45 nodes** in seven categories.
 
 | Node | Description |
 |---|---|
-| JSON Get Value | Extracts a value from a JSON string using the `jq` CLI tool. |
+| JSON Get Value | Extracts a value from a JSON string using the `jq` Python bindings; returns a configurable default when the filter yields nothing. |
 | JSON Set Key | Sets or updates a value at a specific key path in a JSON string. |
 | JSON Delete Key | Removes a specific key from a JSON object. |
 | JSON Merge | Merges two JSON objects deeply. |
@@ -71,7 +76,7 @@ The pack currently ships **45 nodes** in seven categories.
 |---|---|
 | Text | A simple multiline text input node that outputs its content as a string. |
 | Text Concatenate | Combines 1 to 99 connected text channels into one string using a chosen separator, with optional forced UPPERCASE/lowercase. |
-| Text Match | Checks whether a pattern exists in the input text and returns True or False; supports literal matching and Python regular expressions. |
+| Text Match | Checks whether a pattern exists in the input text and returns True or False; supports literal matching, Python regular expressions, and fuzzy matching with a configurable threshold. |
 | Text Replace | Replaces occurrences of a string or regular expression in the input text. |
 | Text Split | Splits a single text string and outputs it in various formats. |
 | Text Conditional Switch | Outputs one of two text strings based on a boolean condition. |
@@ -85,7 +90,10 @@ The pack currently ships **45 nodes** in seven categories.
 | Directory | Specifies a directory path. |
 | Create Directory | Creates a directory. |
 | Delete Directory | Deletes a directory and all its contents. |
-| List Files | Lists files in a directory matching a filter. |
+| List Files | Lists files in a directory matching a filter, as newline-separated paths or a JSON array. |
+| Watch Folder | Lists matching files in a directory and re-runs automatically when the folder contents change. |
+| Apply Metadata to Folder | Batch-writes a metadata JSON into all matching files in a folder and returns a JSON report. |
+| Rename by Metadata | Renames files using a template filled from each file's metadata — e.g. `{custom.PngText.Batch}_{counter}.{ext}` (dry-run supported). |
 | Move File | Moves a file to a new destination. |
 | Rename File | Renames a file in its current directory. |
 | Delete File | Deletes a file. |
@@ -98,8 +106,9 @@ The pack currently ships **45 nodes** in seven categories.
 
 | Node | Description |
 |---|---|
-| Download Files | Downloads specified files to specified directories; triggered manually from the node UI, not automatically with workflow execution. |
-| Print to Console | Prints a value to the ComfyUI server console; useful for debugging workflows. |
+| Download Files | Downloads specified files to specified directories; triggered manually from the node UI, not automatically with workflow execution. Optional per-file SHA-256 verification after download. |
+| Print to Console | Prints a value to the ComfyUI server console; useful for debugging workflows. Can also append each line to a log file. |
+| HTTP Request | Performs an HTTP GET/POST request and returns the response body and status code. |
 
 ### Array
 
@@ -111,7 +120,8 @@ The pack currently ships **45 nodes** in seven categories.
 | Array Slice | Returns a slice of a newline-separated array; supports negative indices. |
 | Array Length | Returns the number of items in a newline-separated array. |
 | Array Filter | Filters a newline-separated array: removes empty items, duplicates, and items matching or not matching a pattern. |
-| Array Includes | Checks whether a value exists in a newline-separated array. |
+| Array Includes | Checks whether a value exists in a newline-separated array; supports fuzzy matching. |
+| Array Sort | Sorts a newline-separated array alphabetically, numerically, or naturally (e.g. `item2` before `item10`). |
 | Array Is Empty | Returns True if the array contains no items, ignoring empty lines. |
 | Array For Each | Given an array and a zero-based index, outputs the item at that index (for loop controllers), plus the total count and whether the index is the last one. |
 
@@ -134,17 +144,17 @@ The package is officially available in the [ComfyUI Registry](https://registry.c
     git clone --depth 1 https://github.com/Avaray/honda-nodes.git
     ```
 
-2. Install the Python dependencies (`jq` bindings and the `ime` binary, published as `image-metadata-editor`) with your ComfyUI Python environment:
+2. Install the Python dependencies (`jq` bindings, the `ime` Python module published as `image-metadata-editor-py`, and `rapidfuzz`) with your ComfyUI Python environment:
 
     ```bash
-    ..\..\..\\python_embeded\python.exe -m pip install jq image-metadata-editor
+    ..\..\..\\python_embeded\python.exe -m pip install jq image-metadata-editor-py rapidfuzz
     ```
 
 3. Restart ComfyUI.
 
 ## Notes
 
-- **Dependencies via pip:** [image-metadata-editor](https://pypi.org/project/image-metadata-editor/) and [jq](https://pypi.org/project/jq/) are installed as [Python](https://www.python.org/) packages from [PyPI](https://pypi.org/).
+- **Dependencies via pip:** [image-metadata-editor-py](https://pypi.org/project/image-metadata-editor-py/) (the `ime` Python module), [jq](https://pypi.org/project/jq/) and [rapidfuzz](https://pypi.org/project/rapidfuzz/) are installed as [Python](https://www.python.org/) packages from [PyPI](https://pypi.org/) — no binaries are downloaded at install time.
 
 ## License
 
