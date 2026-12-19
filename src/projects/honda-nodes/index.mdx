@@ -134,17 +134,17 @@ The package is officially available in the [ComfyUI Registry](https://registry.c
     git clone --depth 1 https://github.com/Avaray/honda-nodes.git
     ```
 
-2. Open a terminal inside the `honda-nodes` directory and run the setup installer with your ComfyUI Python environment:
+2. Install the Python dependencies (`jq` bindings and the `ime` binary, published as `image-metadata-editor`) with your ComfyUI Python environment:
 
     ```bash
-    ..\..\..\\python_embeded\python.exe install.py
+    ..\..\..\\python_embeded\python.exe -m pip install jq image-metadata-editor
     ```
 
 3. Restart ComfyUI.
 
 ## Notes
 
-- **ComfyUI may block Honda Nodes:** The binaries Honda Nodes needs (`ime` and `jq`) are downloaded directly from GitHub releases during installation, which ComfyUI treats as an unsafe practice and may block the pack because of it. I am currently investigating this issue and looking for a solution.
+- **Dependencies via pip:** Honda Nodes needs the `ime` and `jq` tools. They used to be downloaded directly from GitHub releases during installation — a practice ComfyUI treats as unsafe and may block the pack for. Both are now installed automatically as Python packages from PyPI (`image-metadata-editor` and `jq`) when the pack is installed through ComfyUI Manager.
 
 ## License
 
