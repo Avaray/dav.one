@@ -1,0 +1,78 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'Clampography - fluid typography for Tailwind CSS'
+description: 'Fluid typography system for Tailwind CSS based on CSS clamp(), with optional themes and extra styles — a feature-rich alternative to the official Typography plugin.'
+icon: 'game-icons:prayer'
+created: '2026-12-19'
+updated: '2026-12-19'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+
+<HeadingWithIcon icon="game-icons:prayer" title="Clampography" />
+
+**Clampography** is a typography and theming plugin for [Tailwind CSS v4](https://tailwindcss.com/). Tailwind's [Preflight](https://tailwindcss.com/docs/preflight) reset removes all browser defaults, which is great for UI but leaves blog articles and documentation pages with unstyled `<h1>`, `<p>` or `<ul>` tags.
+
+Clampography restores those typography defaults and makes them mathematically perfect: it automatically generates a fluid type scale using [CSS clamp() functions](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/clamp), so text and spacing scale smoothly between mobile and 4K displays without a single [media query](https://tailwindcss.com/docs/responsive-design). It works anywhere Tailwind CSS works — with build tools like [Vite](https://vite.dev/), [Rollup](https://rollupjs.org/) or [Webpack](https://webpack.js.org/), or frameworks with CSS bundling like [Astro](https://astro.build/), [Next.js](https://nextjs.org/), [Nuxt](https://nuxt.com/), [Remix](https://remix.run/) and [SvelteKit](https://svelte.dev/).
+
+![Clampography theme editor (dev server)](screenshot.jpg)
+
+## Features
+
+- **Fluid typography & spacing:** smooth scaling from mobile to desktop.
+- **Modular:** enable only what you need.
+- **Themes:** `light` and `dark` included, with more coming.
+- **Zero specificity:** all styles use `:where()`, so your own CSS always wins — no `!important` needed.
+- **TypeScript ready:** auto-generated types for all CSS variables.
+- **RTL ready:** works correctly in right-to-left languages out of the box.
+- **Figma design tokens:** theme values exported as `figma-tokens.json` (W3C Design Tokens).
+- **Micro-interactions:** themed text selections, `<mark>` highlights and `:target` animations.
+- **Themed scrollbars** that match the active theme, plus **print & accessibility optimization** (decorations removed, readable black text forced).
+
+## Installation
+
+```bash [2,5,8,11]
+# with NPM
+npm install clampography
+
+# with PNPM
+pnpm add clampography
+
+# with Bun
+bun install clampography
+
+# with Deno
+deno install npm:clampography
+```
+
+## Quick start
+
+Basic (fluid typography only, no colors injected):
+
+```css [2]
+@import "tailwindcss";
+@plugin "clampography";
+```
+
+Optimal experience (themes, forms and extra styles):
+
+```css [2-6]
+@import "tailwindcss";
+@plugin "clampography" {
+  themes: all;
+  forms: true;
+  extra: true;
+}
+```
+
+Enabling the theme modules generates semantic color utilities that adapt to the active theme, selected with the `data-theme` attribute — e.g. `bg-clampography-background`, `text-clampography-text` and `bg-clampography-primary`.
+
+## Configuration
+
+Modules are configured directly in CSS through the `@plugin` options. The main feature modules are `base` (default `true`), `themes` (`"light, dark"`, `"all"` or `false`; default `false`), `extra`, `forms`, `kbd`, `print`, `scrollbar` and `highlights` (all default `false`), plus advanced settings such as `typography` scoping, `fluid-min` (`320px` default) and `fluid-max` (`1280px` default). See the [complete usage guide](https://github.com/Avaray/clampography/blob/main/docs/usage.md) for the full reference.
+
+## Browser support
+
+Clampography targets modern browsers (around 94% global support) to keep the CSS output clean and small without heavy polyfills. All modules depend on `:where()` and `:is()` selectors; themes and forms additionally require `oklch()` and `color-mix()`.
+
+Licensed under the [MIT License](https://github.com/Avaray/clampography/blob/main/LICENSE) — source on [GitHub](https://github.com/Avaray/clampography).
