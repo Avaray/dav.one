@@ -1,0 +1,142 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'Honda Nodes - ComfyUI custom nodes for image metadata'
+description: 'Custom ComfyUI node pack built around lossless image metadata editing with the ime backend — plus JSON, text, file system and array nodes for automation pipelines.'
+icon: 'game-icons:cubes'
+created: '2026-12-19'
+updated: '2026-12-19'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+
+<HeadingWithIcon icon="game-icons:cubes" title="Honda Nodes" />
+
+**Honda Nodes** is a specialized node pack for [ComfyUI](https://github.com/Comfy-Org/ComfyUI), focused on **image metadata editing and manipulation**, built on the new **[ComfyUI V3 API](https://docs.comfy.org/custom-nodes/v3_migration)** and compatible with **[Nodes 2.0](https://docs.comfy.org/interface/nodes-2)**.
+
+At its core is the integrated [ime](/ime/) tool for secure, lossless metadata operations. The other nodes — [JSON](https://en.wikipedia.org/wiki/JSON) parsing, text manipulation, file system operations and array helpers — are foundational building blocks that support the core metadata tools, so you can orchestrate complex automation pipelines, process data effectively and perform format conversions directly in your workflows.
+
+![Screenshot of Honda Nodes in ComfyUI](screenshot.jpg)
+
+## Features
+
+- **Metadata (core):** extract, write and convert image metadata securely without touching image pixels, with native integration of the fast `ime` backend.
+- **Image:** custom load and save nodes with built-in metadata support and watermarking.
+- **JSON:** parsing and manipulation of complex metadata structures — get/set/delete keys, merge, validate, preview.
+- **Text:** manipulation for formatting prompts and tags — concatenate, replace, split, switches, regex match, preview.
+- **File system:** native file and directory operations for managing batches.
+- **Array:** splitting, joining, filtering and indexing newline-separated arrays.
+- **Tools:** bulk file downloading directly from the node graph, plus console printing for debugging.
+- **Logic:** control-flow nodes are planned.
+
+## Available nodes
+
+The pack currently ships **45 nodes** in seven categories.
+
+### Metadata
+
+| Node | Description |
+|---|---|
+| Extract Metadata | Extracts metadata from image and video files using the `ime` CLI tool. |
+| Write Metadata | Injects metadata tags into an image file using `ime`; accepts a JSON object, in-place by default or to an output path. |
+| Convert Metadata Format | Translates the internal structure of metadata JSON to match a target file format (e.g. converting PngText to UserComment and vice versa). |
+
+### Image
+
+| Node | Description |
+|---|---|
+| Load Image | Loads an image from the input folder and outputs the image data, mask, file path, metadata as JSON, and its format. |
+| Save Image | Saves an image to disk in one or multiple formats, optionally with a watermark and injected JSON metadata. |
+| Preview Image | Displays an image on the canvas and passes it through for further processing. |
+| Image Watermark | Creates a watermark from a PNG/image file (supports transparency). Connect to Save Image. |
+| Text Watermark | Creates a text watermark with full font and style control. Connect to Save Image. |
+| Image Size | Outputs the width and height of an image in pixels. |
+
+### JSON
+
+| Node | Description |
+|---|---|
+| JSON Get Value | Extracts a value from a JSON string using the `jq` CLI tool. |
+| JSON Set Key | Sets or updates a value at a specific key path in a JSON string. |
+| JSON Delete Key | Removes a specific key from a JSON object. |
+| JSON Merge | Merges two JSON objects deeply. |
+| JSON Preview | Displays the input JSON as an interactive, collapsible tree on the node body. |
+| JSON Validate | Validates whether a given string is valid JSON format. |
+
+### Text
+
+| Node | Description |
+|---|---|
+| Text | A simple multiline text input node that outputs its content as a string. |
+| Text Concatenate | Combines 1 to 99 connected text channels into one string using a chosen separator, with optional forced UPPERCASE/lowercase. |
+| Text Match | Checks whether a pattern exists in the input text and returns True or False; supports literal matching and Python regular expressions. |
+| Text Replace | Replaces occurrences of a string or regular expression in the input text. |
+| Text Split | Splits a single text string and outputs it in various formats. |
+| Text Conditional Switch | Outputs one of two text strings based on a boolean condition. |
+| Text Case Switch | Evaluates a text against a list of `case \| output` lines and falls back to the default output if no case matches. |
+| Text Preview | Displays the input text directly on the node body and passes it through. |
+
+### File System
+
+| Node | Description |
+|---|---|
+| Directory | Specifies a directory path. |
+| Create Directory | Creates a directory. |
+| Delete Directory | Deletes a directory and all its contents. |
+| List Files | Lists files in a directory matching a filter. |
+| Move File | Moves a file to a new destination. |
+| Rename File | Renames a file in its current directory. |
+| Delete File | Deletes a file. |
+| Read File | Reads text content from a file. |
+| Path Normalize | Normalizes a path string for the current operating system: fixes mixed separators, expands `~` and environment variables, and resolves redundant `.`/`..` components. |
+| Path Join | Joins up to 5 path segments into a single, OS-correct path; empty segments are ignored. |
+| File Hash | Calculates the MD5 or SHA-256 hash of a file. |
+
+### Tools
+
+| Node | Description |
+|---|---|
+| Download Files | Downloads specified files to specified directories; triggered manually from the node UI, not automatically with workflow execution. |
+| Print to Console | Prints a value to the ComfyUI server console; useful for debugging workflows. |
+
+### Array
+
+| Node | Description |
+|---|---|
+| Array From Text | Splits a text string into an array (newline-separated) using a configurable separator. |
+| Array To Text | Joins a newline-separated array into a single text string using a configurable separator. |
+| Array Get Item | Returns the element at a given index from a newline-separated array; supports negative indices. |
+| Array Slice | Returns a slice of a newline-separated array; supports negative indices. |
+| Array Length | Returns the number of items in a newline-separated array. |
+| Array Filter | Filters a newline-separated array: removes empty items, duplicates, and items matching or not matching a pattern. |
+| Array Includes | Checks whether a value exists in a newline-separated array. |
+| Array Is Empty | Returns True if the array contains no items, ignoring empty lines. |
+| Array For Each | Given an array and a zero-based index, outputs the item at that index (for loop controllers), plus the total count and whether the index is the last one. |
+
+## Installation
+
+### ComfyUI Manager (recommended)
+
+The package is officially available in the [ComfyUI Registry](https://registry.comfy.org/publishers/avaray/nodes/honda-nodes):
+
+1. Open ComfyUI and click on **Extensions**.
+2. In **Nodes Manager**, select **Node Pack** from the dropdown.
+3. Search for `Honda Nodes` (or `honda-nodes`) and click **Install**.
+4. Restart ComfyUI.
+
+### Manual
+
+1. Clone this repository into your `ComfyUI/custom_nodes/` directory:
+
+    ```bash
+    git clone --depth 1 https://github.com/Avaray/honda-nodes.git
+    ```
+
+2. Open a terminal inside the `honda-nodes` directory and run the setup installer with your ComfyUI Python environment:
+
+    ```bash
+    ..\..\..\\python_embeded\python.exe install.py
+    ```
+
+3. Restart ComfyUI.
+
+Licensed under the [MIT License](https://github.com/Avaray/honda-nodes/blob/main/LICENSE).
