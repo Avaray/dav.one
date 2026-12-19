@@ -64,7 +64,7 @@ pipx run image-metadata-editor photo.jpg
 
 ### Python module
 
-The same library is also available as a Python package ([`image-metadata-editor-py`](https://pypi.org/project/image-metadata-editor-py/)) for Python ≥ 3.11. Import it as `ime`:
+The same library is also available as a Python package [image-metadata-editor-py](https://pypi.org/project/image-metadata-editor-py/) for [Python ≥ 3.11](https://www.python.org/downloads/release/python-3110/). Import it as `ime`:
 
 ```bash
 pip install image-metadata-editor-py
@@ -247,7 +247,7 @@ curl -s https://example.com/photo.jpg | ime - --set @tags.json > tagged.jpg
 
 `ime` can extract and embed the workflow document ComfyUI stores inside PNG files (`PngText.workflow`; on JPEG/WebP it lives under `custom.UserComment.workflow`):
 
-```bash
+```bash [2,5]
 # Extract the embedded workflow as JSON (- writes to stdout)
 ime photo.png --extract-comfyui-workflow workflow.json
 
