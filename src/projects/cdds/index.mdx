@@ -20,10 +20,13 @@ If your [ISP](https://en.wikipedia.org/wiki/Internet_service_provider) frequentl
 - **Interactive CLI setup wizard:** just type `cdds` in your terminal and answer a few simple questions — no manual editing of configuration files required.
 - **Service manager integrations:** manage the DDNS background service depending on your operating system — native daemon mode (no extra tools required), a systemd service on Linux, Windows Task Scheduler, LaunchDaemon on macOS, or PM2 in the Node.js ecosystem.
 - **Smart DNS management:**
-  - dual-stack support — `ipv4` (A records), `ipv6` (AAAA records), or both simultaneously,
+  - dual-stack support — `ipv4` (A records), `ipv6` (AAAA records), or both simultaneously (only the selected family is managed; records of the other family are left untouched),
   - auto-discovery of Cloudflare Zone IDs,
-  - auto-detection of your API credential type (Global Key vs Scoped Token),
-  - multi-target support — update multiple subdomains at once.
+  - auto-detection of your API credential type (Global Key vs Scoped Token), or force it with `CDDS_API_KEY_TYPE`,
+  - multi-target support — update multiple subdomains at once,
+  - every write is verified through the Cloudflare API and independent public resolvers over DNS-over-HTTPS, so propagation is confirmed rather than assumed.
+- **Diagnostics and scripting:** `cdds check` validates the configuration and probes credentials, zones and IP lookup; `cdds logs` tails the log file or systemd journal; `cdds config list|get|set|unset` manages the configuration from scripts with secrets masked.
+- **Reliability:** a single-instance lock (bypassable with `--allow-multiple`) prevents two daemons from racing over the same records, shutdown interrupts in-flight work cleanly, and an optional healthcheck URL is pinged after every cycle so a dead daemon does not stay silent.
 
 ## Requirements
 
@@ -60,13 +63,25 @@ This opens a menu with the configuration wizard (step-by-step `.env` setup), con
 | Command | Description |
 |---|---|
 | `cdds` | Open interactive UI (configuration wizard + service manager) |
-| `cdds start` | Run the DDNS updater in the foreground (blocks terminal) |
+| `cdds start` | Run the DDNS updater in the foreground (blocks terminal); `--dry-run` logs changes without applying them, `--allow-multiple` bypasses the single-instance lock |
 | `cdds daemon` | Run the DDNS updater in the background (detached process) |
 | `cdds stop` | Stop the background daemon |
-| `cdds status` | Check if the background daemon is currently running |
+| `cdds status` | Show daemon and installed-service status (`--json` supported) |
+| `cdds check` | Validate configuration and probe credentials, zones and IP (`--json` supported, exit 1 on failure) |
+| `cdds logs` | Show daemon logs (`-f` follow, `-n <lines>`, `--systemd`, `--file <path>`) |
+| `cdds config` | Scriptable configuration: `list`, `get`, `set`, `unset` (secrets masked unless `--show-secrets`) |
 | `cdds upgrade` | Check for updates and optionally run an in-place upgrade |
 | `cdds version` | Print the current version (aliases: `--version`, `-v`) |
 | `cdds help` | Show help message (aliases: `--help`, `-h`) |
+
+The `config` subcommands operate on the file selected by `--env`/`CDDS_ENV_PATH`, preserve non-`CDDS_` lines, write atomically with `0600` permissions, and refuse invalid results:
+
+```bash
+cdds config list                     # secrets masked (••••1234); --json and --show-secrets supported
+cdds config get CDDS_TTL             # prints the value
+cdds config set CDDS_TTL=300 CDDS_PROXIED=true
+cdds config unset CDDS_ZONE_ID
+```
 
 ## Configuration
 
@@ -75,6 +90,7 @@ CDDS is configured through environment variables, provided in your shell or in a
 | Variable | Description |
 |---|---|
 | `CDDS_API_KEY` | Cloudflare API key or token (auto-detected based on length/format) |
+| `CDDS_API_KEY_TYPE` | Force the credential type instead of auto-detection: `key`, `token` or `auto` (default) |
 | `CDDS_EMAIL` | Cloudflare account email (only required for a Global API key) |
 | `CDDS_TARGETS` | Domains to update, comma separated (e.g. `web.example.com,api.example.com`) |
 | `CDDS_ZONE_ID` | Cloudflare zone ID (auto-discovered if left empty) |
@@ -83,6 +99,8 @@ CDDS is configured through environment variables, provided in your shell or in a
 | `CDDS_IP_TYPE` | `ipv4`, `ipv6` or `both` for dual-stack (default `ipv4`) |
 | `CDDS_PROXIED` | Enable Cloudflare proxy (orange cloud), `true`/`false` (default `false`) |
 | `CDDS_ENV_PATH` | Configuration file location (default `.env` in the current directory) |
+| `CDDS_HEALTHCHECK_URL` | Dead-man's-switch URL pinged after every update cycle (`<url>/fail` on errors) |
+| `CDDS_ALLOW_MULTIPLE_INSTANCES` | Allow multiple running instances (`true`/`false`, default `false`); equivalent to `--allow-multiple` |
 
 See the full configuration reference, including logging options, in the [repository](https://github.com/Avaray/cloudflare-dynamic-dns-service).
 
