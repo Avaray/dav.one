@@ -27,6 +27,7 @@ If your [ISP](https://en.wikipedia.org/wiki/Internet_service_provider) frequentl
   - every write is verified through the Cloudflare API and independent public resolvers over DNS-over-HTTPS, so propagation is confirmed rather than assumed.
 - **Diagnostics and scripting:** `cdds check` validates the configuration and probes credentials, zones and IP lookup; `cdds logs` tails the log file or systemd journal; `cdds config list|get|set|unset` manages the configuration from scripts with secrets masked.
 - **Reliability:** a single-instance lock (bypassable with `--allow-multiple`) prevents two daemons from racing over the same records, shutdown interrupts in-flight work cleanly, and an optional healthcheck URL is pinged after every cycle so a dead daemon does not stay silent.
+- **Fine-grained logging:** every log record belongs to one of nine categories (startup, IP lookup/changes, zone discovery, DNS records/updates, duplicates, verification, errors) that can be toggled ON/OFF per category in the wizard or via `CDDS_LOG_CATEGORIES`; the startup banner and `cdds status` also show which config file a running daemon is using.
 
 ## Requirements
 
@@ -66,7 +67,7 @@ This opens a menu with the configuration wizard (step-by-step `.env` setup), con
 | `cdds start` | Run the DDNS updater in the foreground (blocks terminal); `--dry-run` logs changes without applying them, `--allow-multiple` bypasses the single-instance lock |
 | `cdds daemon` | Run the DDNS updater in the background (detached process) |
 | `cdds stop` | Stop the background daemon |
-| `cdds status` | Show daemon and installed-service status (`--json` supported) |
+| `cdds status` | Show daemon (incl. its config file path) and installed-service status (`--json` supported) |
 | `cdds check` | Validate configuration and probe credentials, zones and IP (`--json` supported, exit 1 on failure) |
 | `cdds logs` | Show daemon logs (`-f` follow, `-n <lines>`, `--systemd`, `--file <path>`) |
 | `cdds config` | Scriptable configuration: `list`, `get`, `set`, `unset` (secrets masked unless `--show-secrets`) |
@@ -101,6 +102,7 @@ CDDS is configured through environment variables, provided in your shell or in a
 | `CDDS_ENV_PATH` | Configuration file location (default `.env` in the current directory) |
 | `CDDS_HEALTHCHECK_URL` | Dead-man's-switch URL pinged after every update cycle (`<url>/fail` on errors) |
 | `CDDS_ALLOW_MULTIPLE_INSTANCES` | Allow multiple running instances (`true`/`false`, default `false`); equivalent to `--allow-multiple` |
+| `CDDS_LOG_CATEGORIES` | Comma-separated enabled log categories (unset = all on, empty = none); also toggleable in the wizard |
 
 See the full configuration reference, including logging options, in the [repository](https://github.com/Avaray/cloudflare-dynamic-dns-service).
 
