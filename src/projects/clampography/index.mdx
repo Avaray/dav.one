@@ -69,10 +69,42 @@ Enabling the theme modules generates semantic color utilities that adapt to the 
 
 ## Configuration
 
-Modules are configured directly in CSS through the `@plugin` options. The main feature modules are `base` (default `true`), `themes` (`"light, dark"`, `"all"` or `false`; default `false`), `extra`, `forms`, `kbd`, `print`, `scrollbar` and `highlights` (all default `false`), plus advanced settings such as `typography` scoping, `fluid-min` (`320px` default) and `fluid-max` (`1280px` default). See the [complete usage guide](https://github.com/Avaray/clampography/blob/main/docs/usage.md) for the full reference.
+Modules are configured directly in CSS through the `@plugin` options:
+
+| Option | Values | Default | Purpose |
+|---|---|---|---|
+| `base` | `true` / `false` | `true` | Load base typography styles |
+| `themes` | `all`, `"light, dark"` or `false` | `false` | Load built-in themes |
+| `extra` | `true` / `false` | `false` | Opinionated styles: colors, decorations, transitions |
+| `forms` | `true` / `false` | `false` | Styled form elements (inputs, buttons, selects) |
+| `kbd` | `true` / `false` | `false` | Style `<kbd>` elements as 3D isometric keyboard keys |
+| `print` | `true` / `false` | `false` | Print optimization styles (`@media print`) |
+| `scrollbar` | `true` / `false` | `false` | Theme browser scrollbars to match the current theme |
+| `highlights` | `true` / `false` | `false` | Theme text selection, `<mark>` and `:target` flashes |
+| `root` | `:root`, `#app`, `body` | `:root` | Root selector for CSS variables scoping |
+| `typography` | `global` or a selector like `.prose` | `global` | Typography scope isolation |
+| `prefix` | `clampography`, custom name or `false` | `clampography` | Utility class prefix |
+| `fluid-min` | e.g. `"320px"` | `"320px"` | Mobile viewport bound of the fluid scale |
+| `fluid-max` | e.g. `"1280px"` | `"1280px"` | Desktop viewport bound of the fluid scale |
+| `scale-mode` | `viewport` / `container` | `viewport` | Fluid scaling context (`vw` units or `cqi` container units) |
+| `logs` | `true` / `false` | `true` | Enable or disable console logs |
+
+See the [complete usage guide](https://github.com/Avaray/clampography/blob/main/docs/usage.md) for the full reference, including custom themes.
 
 ## Browser support
 
-Clampography targets modern browsers (around 94% global support) to keep the CSS output clean and small without heavy polyfills. All modules depend on `:where()` and `:is()` selectors; themes and forms additionally require `oklch()` and `color-mix()`.
+Clampography targets modern browsers to keep the CSS output clean and small without heavy polyfills or fallbacks:
+
+| Configuration | Global support | Additionally requires |
+|---|---|---|
+| Minimum (all modules) | ~94% | `:where()` and `:is()` selectors — without them, styles will not apply at all |
+| Optimal (themes & forms) | ~93% | `oklch()` and `color-mix()` |
+| Container scaling (`scale-mode: container`) | ~92% | Container query units (`cqi`) |
+
+## Notes
+
+This website uses Clampography, so it is a living example of how it looks in practice.
+
+## License
 
 Licensed under the [MIT License](https://github.com/Avaray/clampography/blob/main/LICENSE) — source on [GitHub](https://github.com/Avaray/clampography).
