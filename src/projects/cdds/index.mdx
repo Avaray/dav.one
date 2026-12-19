@@ -1,0 +1,95 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'cdds - Cloudflare Dynamic DNS Service'
+description: 'Lightweight Dynamic DNS client for Cloudflare: runs in the background, checks your public IPv4/IPv6 address and updates your DNS records automatically whenever your IP changes.'
+icon: 'eos-icons:dns'
+created: '2026-12-19'
+updated: '2026-12-19'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+
+<HeadingWithIcon icon="eos-icons:dns" title="CDDS" />
+
+**cdds** is a lightweight [Dynamic DNS](https://en.wikipedia.org/wiki/Dynamic_DNS) (DDNS) client for [Cloudflare](https://cloudflare.com) users who want to use their own domains for home-hosted services.
+
+If your [ISP](https://en.wikipedia.org/wiki/Internet_service_provider) frequently changes your [IP address](https://en.wikipedia.org/wiki/IP_address) and you want to host services on your home network under a static [domain name](https://en.wikipedia.org/wiki/Domain_name), `cdds` is the tool for you. It runs efficiently in the background, checks your public [IPv4](https://en.wikipedia.org/wiki/IPv4) or [IPv6](https://en.wikipedia.org/wiki/IPv6) address, and automatically updates your Cloudflare [DNS](https://en.wikipedia.org/wiki/Domain_Name_System) records whenever your IP changes.
+
+## Features
+
+- **Interactive CLI setup wizard:** just type `cdds` in your terminal and answer a few simple questions — no manual editing of configuration files required.
+- **Service manager integrations:** manage the DDNS background service depending on your operating system — native daemon mode (no extra tools required), a systemd service on Linux, Windows Task Scheduler, LaunchDaemon on macOS, or PM2 in the Node.js ecosystem.
+- **Smart DNS management:**
+  - dual-stack support — `ipv4` (A records), `ipv6` (AAAA records), or both simultaneously,
+  - auto-discovery of Cloudflare Zone IDs,
+  - auto-detection of your API credential type (Global Key vs Scoped Token),
+  - multi-target support — update multiple subdomains at once.
+
+## Requirements
+
+- A JavaScript runtime: [Node.js](https://nodejs.org/en) (v18+), [Bun](https://bun.sh/), or [Deno](https://deno.com/).
+- A [Cloudflare account](https://dash.cloudflare.com/) with a domain added.
+- A Cloudflare [API token](https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens).
+
+## Installation
+
+```bash [2,5,8,11]
+# using NPM
+npm install -g cloudflare-dynamic-dns-service
+
+# using PNPM
+pnpm install -g cloudflare-dynamic-dns-service
+
+# using Bun
+bun install -g cloudflare-dynamic-dns-service
+
+# using Deno
+deno install -g npm:cloudflare-dynamic-dns-service
+```
+
+## Usage
+
+After installation, simply run the interactive CLI in your terminal:
+
+```bash
+cdds
+```
+
+This opens a menu with the configuration wizard (step-by-step `.env` setup), configuration editing, and the service managers for your platform.
+
+| Command | Description |
+|---|---|
+| `cdds` | Open interactive UI (configuration wizard + service manager) |
+| `cdds start` | Run the DDNS updater in the foreground (blocks terminal) |
+| `cdds daemon` | Run the DDNS updater in the background (detached process) |
+| `cdds stop` | Stop the background daemon |
+| `cdds status` | Check if the background daemon is currently running |
+| `cdds upgrade` | Check for updates and optionally run an in-place upgrade |
+| `cdds version` | Print the current version (aliases: `--version`, `-v`) |
+| `cdds help` | Show help message (aliases: `--help`, `-h`) |
+
+## Configuration
+
+CDDS is configured through environment variables, provided in your shell or in a `.env` file (by default in the current directory). System environment variables always take precedence over values defined in the `.env` file, which acts as a fallback. A custom config file location can be set with `CDDS_ENV_PATH`.
+
+| Variable | Description |
+|---|---|
+| `CDDS_API_KEY` | Cloudflare API key or token (auto-detected based on length/format) |
+| `CDDS_EMAIL` | Cloudflare account email (only required for a Global API key) |
+| `CDDS_TARGETS` | Domains to update, comma separated (e.g. `web.example.com,api.example.com`) |
+| `CDDS_ZONE_ID` | Cloudflare zone ID (auto-discovered if left empty) |
+| `CDDS_TTL` | DNS record TTL in seconds (default `60`) |
+| `CDDS_CHECK_INTERVAL` | Check interval in minutes (default `5`) |
+| `CDDS_IP_TYPE` | `ipv4`, `ipv6` or `both` for dual-stack (default `ipv4`) |
+| `CDDS_PROXIED` | Enable Cloudflare proxy (orange cloud), `true`/`false` (default `false`) |
+| `CDDS_ENV_PATH` | Configuration file location (default `.env` in the current directory) |
+
+See the full configuration reference, including logging options, in the [repository](https://github.com/Avaray/cloudflare-dynamic-dns-service).
+
+## Notes
+
+- **Disclaimer:** This project is not affiliated with, endorsed by, or sponsored by Cloudflare, Inc. Cloudflare is a registered trademark of Cloudflare, Inc.
+
+## License
+
+Licensed under the [MIT License](https://github.com/Avaray/cloudflare-dynamic-dns-service/blob/main/LICENSE) — source on [GitHub](https://github.com/Avaray/cloudflare-dynamic-dns-service).
