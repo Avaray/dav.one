@@ -35,11 +35,25 @@ Some UIs support extra syntax on top of the basic form — variables to reuse on
 
 ## Preparation
 
-| UI | Wildcard support | Wildcard directory |
-|---|---|---|
-| Forge and other WebUI-based UIs | via the [sd-dynamic-prompts](https://github.com/adieyal/sd-dynamic-prompts) extension (restart the UI after installing) | `extensions/sd-dynamic-prompts/wildcards/` |
-| ComfyUI | via a custom node, e.g. `ImpactWildcardProcessor` from [ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack) | `custom_nodes/ComfyUI-Impact-Pack/custom_wildcards/` |
-| Fooocus | built in | `wildcards/` |
+Some [UIs](https://dav.one/useful-links-for-daily-work-with-stable-diffusion/#user-interfaces) support wildcards out of the box, but some don't. Instructions for the supported UIs:
+
+### Forge and other WebUI-based UIs
+
+You need to install an extension — [sd-dynamic-prompts](https://github.com/adieyal/sd-dynamic-prompts?tab=readme-ov-file#installation) is recommended. After installing, restart the UI for the extension to work correctly; a simple reload of WebUI may not be sufficient.
+
+The path to the wildcards directory should look like this: `../stable-diffusion-webui/extensions/sd-dynamic-prompts/wildcards/`
+
+### ComfyUI
+
+You need to install a custom node. At the moment, `ImpactWildcardProcessor` from [ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack) seems to be a good choice; it can be installed using [ComfyUI Manager](https://github.com/ltdrdata/ComfyUI-Manager), and there is a [tutorial on how to use it](https://github.com/ltdrdata/ComfyUI-extension-tutorials/blob/Main/ComfyUI-Impact-Pack/tutorial/ImpactWildcard.md).
+
+The path to the wildcards directory should look like this: `../ComfyUI/custom_nodes/ComfyUI-Impact-Pack/custom_wildcards/`
+
+### Fooocus
+
+Fooocus supports wildcards out of the box — no extension needed.
+
+The path to the wildcards directory should look like this: `../Fooocus/wildcards/`
 
 ## Installation
 
@@ -75,10 +89,18 @@ See [DOWNLOAD.md](https://github.com/Avaray/stable-diffusion-simple-wildcards/bl
 | `nationalities.txt` | 208 | Afghan |
 | `weather.txt` | 59 | arctic chill, bitter cold |
 
+## Sources
+
+- The list of nationalities `nationalities.txt` was inspired by [this Reddit post](https://www.reddit.com/r/StableDiffusion/comments/13oea0i/photorealistic_portraits_of_200_ethinicities/).
+- The list of light types `lighting.txt` was inspired by [this Reddit post](https://www.reddit.com/r/StableDiffusion/comments/1cjwi04/made_this_lighting_guide_for_myself_thought_id/).
+- The first list of artists `artists.txt` was obtained from the [Stable Diffusion Cheat-Sheet](https://supagruen.github.io/StableDiffusion-CheatSheet/).
+- The second list of artists `artists2.txt` was obtained from the [SDXL Artist Style Studies](https://sdxl.parrotzone.art/).
+- The lists of cameras `cameras.txt` and films `camera_films.txt` were obtained from the [SDXL 1.0 Artistic Studies](https://rikkar69.github.io/SDXL-artist-study/).
+
 ## Notes
 
 - **Pony Diffusion checkpoints** may not work with some of these wildcards: they were trained on completely different data and lack knowledge about many things — `nationalities`, `artists`, `cameras` and `camera_films` most likely will not work at all. For realistic scenes use good checkpoints focused on real people (the README recommends e.g. RealVis, WildCardX, ZavyChromaXL or _CHINOOK_, all SDXL 1.0).
 
-## Sources
+## License
 
-The lists were compiled from several community sources credited in the repository — among them a Reddit list of nationalities and lighting types, the Stable Diffusion Cheat-Sheet and SDXL artist studies for artists/cameras/films, and character lists by etude2k. Full credits are in the [repository](https://github.com/Avaray/stable-diffusion-simple-wildcards), where you can also fork, edit the files and submit a pull request if something is missing or should be removed. No license file is published in the repository.
+No license file is currently published in the [repository](https://github.com/Avaray/stable-diffusion-simple-wildcards). The lists were compiled from the community sources credited in the Sources section above.
