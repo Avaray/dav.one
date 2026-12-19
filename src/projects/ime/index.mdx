@@ -4,7 +4,7 @@ title: 'ime - Image Metadata Editor'
 description: 'Fast, lightweight CLI for reading, writing and wiping image metadata, with agent-friendly JSON input and output.'
 icon: 'twemoji:dna'
 created: '2026-09-22'
-updated: '2026-12-18'
+updated: '2026-12-19'
 ---
 
 import ImagePreview from '@reusables/ImagePreview.astro';
@@ -45,6 +45,21 @@ If you work in the [Rust ecosystem](https://www.rust-lang.org/), you can install
 
 ```bash
 cargo install ime
+```
+
+### Using pip
+
+If you work in the [Python ecosystem](https://www.python.org/), you can install `ime` from [PyPI](https://pypi.org/project/image-metadata-editor/) using [pip](https://pip.pypa.io/en/stable/) or [pipx](https://pipx.pypa.io/stable/). The installed executable is always called `ime`.
+
+```bash [2,5,8]
+# Install globally using pipx (recommended for CLI tools)
+pipx install image-metadata-editor
+
+# Or install with pip
+pip install image-metadata-editor
+
+# Run instantly without installation using pipx
+pipx run image-metadata-editor photo.jpg
 ```
 
 ### Using JavaScript package managers
