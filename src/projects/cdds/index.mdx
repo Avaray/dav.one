@@ -4,7 +4,7 @@ title: 'cdds - Cloudflare Dynamic DNS Service'
 description: 'Lightweight Dynamic DNS client for Cloudflare: runs in the background, checks your public IPv4/IPv6 address and updates your DNS records automatically whenever your IP changes.'
 icon: 'gis:globe'
 created: '2026-12-19'
-updated: '2026-12-19'
+updated: '2026-12-20'
 ---
 
 import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
@@ -25,9 +25,10 @@ If your [ISP](https://en.wikipedia.org/wiki/Internet_service_provider) frequentl
   - auto-detection of your API credential type (Global Key vs Scoped Token), or force it with `CDDS_API_KEY_TYPE`,
   - multi-target support — update multiple subdomains at once,
   - every write is verified through the Cloudflare API and independent public resolvers over DNS-over-HTTPS, so propagation is confirmed rather than assumed.
+- **Verified upgrades:** `cdds upgrade` installs the newest npm release and verifies the installed binary really reports it before restarting services, sending a single endpoint notification afterwards; with `--dev` it tracks the latest git commit instead (source checkout via `git pull`, global install via clone + reinstall), and the CLI header then shows a `[DEV]` tag with the short commit hash.
 - **Diagnostics and scripting:** `cdds check` validates the configuration and probes credentials, zones and IP lookup; `cdds logs` tails the log file or systemd journal; `cdds config list|get|set|unset` manages the configuration from scripts with secrets masked.
 - **Reliability:** a single-instance lock (bypassable with `--allow-multiple`) prevents two daemons from racing over the same records, shutdown interrupts in-flight work cleanly, and an optional healthcheck URL is pinged after every cycle so a dead daemon does not stay silent.
-- **Fine-grained logging:** no log levels — every log record belongs to one of nine categories (startup, IP lookup/changes, zone discovery, DNS records/updates, duplicates, verification, errors). A master “Enable logging” switch gates everything; with logging on, each output (console, file, endpoint) gets its own ON/OFF category list in the wizard (with **Done** at the top), defaulting to all categories on; log endpoints support Discord, Slack and Telegram natively (plus generic JSON webhooks), and the interactive menu can view the masked config, run checks, browse logs (snapshot, real-time follow, or wipe with confirmation) and send a test notification; the wizard supports keyboard shortcuts throughout (Space/Enter to toggle, Ctrl+R to reset a field, Ctrl+H to reveal masked secrets, Ctrl+←/→ to jump between fields keeping the current value, switched-off categories dimmed); the startup banner and `cdds status` also show which config file a running daemon is using.
+- **Fine-grained logging:** no log levels — every log record belongs to one of ten categories (startup, scheduled checks, IP lookup/changes, zone discovery, DNS records/updates, duplicates, verification, errors). A master “Enable logging” switch gates everything; with logging on, each output (console, file, endpoint) gets its own ON/OFF category list in the wizard (with **Done** at the top), defaulting to all categories on; log endpoints support Discord, Slack and Telegram natively (plus generic JSON webhooks), and the interactive menu can view the masked config, run checks, browse logs (snapshot, real-time follow, or wipe with confirmation) and send a test notification; the wizard supports keyboard shortcuts throughout (Space/Enter to toggle, Ctrl+T to toggle all categories at once, Ctrl+R to reset a field, Ctrl+H to reveal masked secrets, Ctrl+←/→ to jump between fields keeping the current value — and back from the post-save menu to the configuration — switched-off categories dimmed; after an invalid save, Enter reopens the wizard to fix the values and ESC returns to the main menu); the startup banner and `cdds status` also show which config file a running daemon is using.
 
 ## Requirements
 
@@ -67,11 +68,11 @@ This opens a menu with the configuration wizard (step-by-step `.env` setup), con
 | `cdds start` | Run the DDNS updater in the foreground (blocks terminal); `--dry-run` logs changes without applying them, `--allow-multiple` bypasses the single-instance lock |
 | `cdds daemon` | Run the DDNS updater in the background (detached process) |
 | `cdds stop` | Stop the background daemon |
-| `cdds status` | Show daemon (incl. its config file path) and installed-service status (`--json` supported) |
+| `cdds status` | Show daemon (incl. its config file path and running version, flagging restart-required when outdated) and installed-service status (`--json` supported) |
 | `cdds check` | Validate configuration and probe credentials, zones and IP (`--json` supported, exit 1 on failure) |
 | `cdds logs` | Show daemon logs (`-f` follow, `-n <lines>`, `--systemd`, `--file <path>`) |
 | `cdds config` | Scriptable configuration: `list`, `get`, `set`, `unset` (secrets masked unless `--show-secrets`) |
-| `cdds upgrade` | Check for updates and optionally run an in-place upgrade |
+| `cdds upgrade` | Check for updates and optionally run a verified in-place upgrade (with `--dev`: track the latest git commit instead of npm releases) |
 | `cdds version` | Print the current version (aliases: `--version`, `-v`) |
 | `cdds help` | Show help message (aliases: `--help`, `-h`) |
 
