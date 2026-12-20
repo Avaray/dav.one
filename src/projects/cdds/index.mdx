@@ -79,8 +79,8 @@ This opens a menu with the configuration wizard (step-by-step `.env` setup), con
 The `config` subcommands operate on the file selected by `--env`/`CDDS_ENV_PATH`, preserve non-`CDDS_` lines, write atomically with `0600` permissions, and refuse invalid results:
 
 ```bash
-cdds config list                     # secrets masked (••••1234); --json and --show-secrets supported
-cdds config get CDDS_TTL             # prints the value
+cdds config list
+cdds config get CDDS_TTL
 cdds config set CDDS_TTL=300 CDDS_PROXIED=true
 cdds config unset CDDS_ZONE_ID
 ```
