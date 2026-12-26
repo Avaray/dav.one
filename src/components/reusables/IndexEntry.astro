@@ -22,7 +22,7 @@ const icon = 'icon' in entry.data ? entry.data.icon : undefined;
 
     <article>
       <h2 class='mb-2 flex items-center gap-3' aria-hidden='true'>
-        {icon && <Icon name={icon} class='md:hidden shrink-0 w-[2.5em] h-[2.5em] *:fill-clampography-primary' aria-hidden='true' />}
+        {icon && <Icon name={icon} class='md:hidden shrink-0 w-[2.5em] h-[2.5em] text-clampography-primary *:fill-clampography-primary' aria-hidden='true' />}
         <span>{entry.data.title}</span>
       </h2>
       <p class='text-clampography-text font-normal' aria-hidden='true'>
