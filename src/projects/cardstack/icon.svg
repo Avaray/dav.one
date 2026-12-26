@@ -3,47 +3,34 @@
      Plain SVG: no Inkscape metadata, no filters (flutter_svg ignores
      feFlood/feComposite anyway). Regenerate from the base file if the
      glyph changes (keep the same viewBox crop).
-     Local addition for dav.one: masks cut a transparent gap along the
-     upper card's outline (expanded by a 6-unit stroke) out of the cards
-     below, so the three layers stay readable in a single color.
-     Reapply after regenerating from the base file. -->
+     Local addition for dav.one: the transparent gap along each upper
+     card's outline (expanded by a 6-unit stroke) is baked into the
+     lower cards' path data (boolean difference of the flattened
+     outlines), instead of an SVG <mask>. Masks referenced by url(#id)
+     broke when this icon was inlined twice on one page with duplicate
+     ids and one copy display:none (home page list: Chrome dropped the
+     mask, Firefox lost layers), and SVG mask luminance handling
+     differs between browsers. Plain paths render identically
+     everywhere. Reapply after regenerating from the base file:
+     subtract (card outline buffered by a 6-unit miter stroke) of every
+     upper card from the card below it. Middle/bottom outlines are
+     flattened to polylines by this subtraction; the top card keeps its
+     original curves. -->
 <svg
    width="60"
    height="64"
    viewBox="24 22 60 64"
    version="1.1"
    xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <mask id="cardstack-gap-middle" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
-      <rect x="0" y="0" width="108" height="108" fill="#ffffff"/>
-      <path
-         d="M 29.958371,42.262993 56.828427,26.749565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,54.510436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,46.345473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
-         fill="#000000" stroke="#000000" stroke-width="6"/>
-    </mask>
-    <mask id="cardstack-gap-bottom" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
-      <rect x="0" y="0" width="108" height="108" fill="#ffffff"/>
-      <path
-         d="M 29.958371,55.632993 56.828427,40.119565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,67.880436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,59.715473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
-         transform="rotate(180,54.000003,54.000001)"
-         fill="#000000" stroke="#000000" stroke-width="6"/>
-      <path
-         d="M 29.958371,42.262993 56.828427,26.749565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,54.510436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,46.345473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
-         fill="#000000" stroke="#000000" stroke-width="6"/>
-    </mask>
-  </defs>
   <g id="foreground">
     <path
        id="card-bottom"
-       mask="url(#cardstack-gap-bottom)"
        style="fill:#c2347f;fill-opacity:1"
-       d="M 29.958371,69.002993 56.828427,53.489565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,81.250436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,73.085473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z" />
-    <g mask="url(#cardstack-gap-middle)">
-      <path
-         id="card-middle"
-         style="fill:#2b9bc9;fill-opacity:1"
-         d="M 29.958371,55.632993 56.828427,40.119565 c 1.958686,-1.130847 5.112382,-1.130847 7.071067,0 l 14.142135,8.164962 c 1.958686,1.130847 1.958687,2.951634 10e-7,4.082481 L 51.171573,67.880436 c -1.958685,1.130847 -5.112382,1.130846 -7.071068,-10e-7 L 29.958371,59.715473 c -1.958686,-1.130847 -1.958686,-2.951633 0,-4.08248 z"
-         transform="rotate(180,54.000003,54.000001)" />
-    </g>
+       d="M 29.958,69.003 L 29.51,69.299 L 29.316,69.457 L 28.989,69.787 L 28.857,69.959 L 28.653,70.313 L 28.581,70.493 L 28.53,70.676 L 28.5,70.86 L 28.489,71.044 L 28.5,71.229 L 28.53,71.412 L 28.653,71.776 L 28.744,71.954 L 28.989,72.301 L 29.142,72.469 L 29.51,72.789 L 29.724,72.941 L 44.351,81.386 L 44.614,81.51 L 45.168,81.722 L 45.756,81.887 L 46.369,82.004 L 46.682,82.046 L 47.317,82.093 L 47.955,82.093 L 48.59,82.046 L 49.212,81.951 L 49.516,81.887 L 50.104,81.722 L 50.658,81.51 L 51.172,81.25 L 78.042,65.737 L 78.276,65.592 L 78.684,65.283 L 78.858,65.12 L 79.143,64.781 L 79.256,64.606 L 79.419,64.247 L 79.47,64.064 L 79.5,63.88 L 79.511,63.696 L 79.5,63.511 L 79.47,63.328 L 79.419,63.145 L 79.347,62.964 L 79.143,62.61 L 78.858,62.271 L 78.49,61.951 L 78.042,61.655 L 72.998,58.743 L 52.635,70.5 L 52.274,70.695 L 51.868,70.886 L 51.458,71.054 L 51.043,71.202 L 50.203,71.437 L 49.779,71.528 L 48.925,71.657 L 48.066,71.721 L 47.206,71.721 L 46.347,71.657 L 45.493,71.528 L 44.648,71.329 L 44.229,71.202 L 43.814,71.054 L 43.404,70.886 L 42.998,70.695 L 42.638,70.5 L 35.002,66.091 z" />
+    <path
+       id="card-middle"
+       style="fill:#2b9bc9;fill-opacity:1"
+       d="M 29.958,55.633 L 29.51,55.929 L 29.316,56.087 L 28.989,56.417 L 28.857,56.589 L 28.653,56.943 L 28.581,57.123 L 28.53,57.306 L 28.5,57.49 L 28.489,57.674 L 28.5,57.859 L 28.53,58.042 L 28.653,58.406 L 28.744,58.584 L 28.989,58.931 L 29.142,59.099 L 29.51,59.419 L 29.724,59.571 L 44.351,68.016 L 44.614,68.14 L 45.168,68.352 L 45.756,68.517 L 46.369,68.634 L 46.682,68.676 L 47.317,68.723 L 47.955,68.723 L 48.59,68.676 L 49.212,68.581 L 49.516,68.517 L 50.104,68.352 L 50.658,68.14 L 51.172,67.88 L 78.042,52.367 L 78.276,52.222 L 78.684,51.913 L 78.858,51.75 L 79.143,51.411 L 79.256,51.236 L 79.419,50.877 L 79.47,50.694 L 79.5,50.51 L 79.511,50.326 L 79.5,50.141 L 79.47,49.958 L 79.419,49.775 L 79.347,49.594 L 79.143,49.24 L 78.858,48.901 L 78.491,48.581 L 78.042,48.285 L 72.998,45.373 L 52.635,57.13 L 52.274,57.324 L 51.868,57.516 L 51.458,57.684 L 51.043,57.832 L 50.203,58.067 L 49.779,58.158 L 48.925,58.287 L 48.066,58.351 L 47.206,58.351 L 46.347,58.287 L 45.493,58.158 L 44.648,57.959 L 44.229,57.832 L 43.814,57.684 L 43.404,57.516 L 42.998,57.324 L 42.638,57.13 L 35.002,52.721 z" />
     <path
        id="card-top"
        style="fill:#e8d44d;fill-opacity:1"
