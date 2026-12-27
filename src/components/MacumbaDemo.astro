@@ -76,12 +76,14 @@
       >
         SVG
       </figcaption>
-      <div class='flex aspect-square items-center justify-center p-4'>
-        <div
-          class='macumba-out h-full w-full text-clampography-text'
-          data-macumba-out
-        >
-        </div>
+      {/* Mono SVG uses fill=currentColor on transparency, so the preview
+          pins white background + black color regardless of blog theme;
+          otherwise dark theme renders a white silhouette (looks inverted).
+          The downloaded SVG keeps currentColor unchanged. */}
+      <div
+        class='flex aspect-square items-center justify-center bg-white p-4 text-black'
+      >
+        <div class='macumba-out h-full w-full' data-macumba-out></div>
       </div>
     </figure>
   </div>
