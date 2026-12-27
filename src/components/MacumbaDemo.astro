@@ -1,0 +1,99 @@
+---
+// Interactive Macumba demo, styled with the dav.one design system
+// (Clampography theme utilities). Conversion runs locally in the
+// browser via WebAssembly; nothing is uploaded.
+---
+
+<section
+  class='border border-clampography-border bg-clampography-surface rounded-2xl p-6 my-8'
+  data-macumba-demo
+>
+  <div
+    class='border-2 border-dashed border-clampography-border rounded-xl p-8 text-center cursor-pointer data-[dragging=true]:border-clampography-primary'
+    data-macumba-drop
+  >
+    <p><strong>Drop a PNG here</strong> or choose a file.</p>
+    <p>
+      Mono-pictograms and flat graphics work best. The conversion runs
+      locally in your browser — nothing is uploaded.
+    </p>
+    <input type='file' accept='image/*' data-macumba-file />
+  </div>
+
+  <div class='flex flex-wrap gap-4 mt-4'>
+    <label class='grid gap-1 text-sm'>
+      Engine
+      <select data-macumba-engine>
+        <option value='mono'>Macumba Mono</option>
+        <option value='color'>Macumba Color</option>
+      </select>
+    </label>
+    <label class='grid gap-1 text-sm'>
+      Canvas
+      <input type='number' value='512' min='64' step='64' data-macumba-canvas />
+    </label>
+    <label class='grid gap-1 text-sm'>
+      Padding %
+      <input type='number' value='6.25' min='0' max='40' step='0.25' data-macumba-padding />
+    </label>
+    <span data-macumba-mono-options>
+      <label class='grid gap-1 text-sm'>
+        Cleanup area
+        <input type='number' value='12' min='0' step='1' data-macumba-cleanup />
+      </label>
+    </span>
+    <span data-macumba-color-options hidden>
+      <label class='grid gap-1 text-sm'>
+        Max colors
+        <input type='number' value='14' min='2' max='64' step='1' data-macumba-max-colors />
+      </label>
+    </span>
+  </div>
+
+  <p class='text-clampography-primary min-h-6' data-macumba-status></p>
+
+  <div class='grid grid-cols-1 sm:grid-cols-2 gap-6 items-start'>
+    <figure class='m-0 text-center'>
+      <img
+        class='w-full max-w-80 mx-auto aspect-square object-contain bg-clampography-background rounded-lg'
+        data-macumba-src
+        alt='Original raster'
+        hidden
+      />
+      <figcaption>Original</figcaption>
+    </figure>
+    <figure class='m-0 text-center'>
+      <div
+        class='macumba-out w-full max-w-80 mx-auto aspect-square bg-clampography-background rounded-lg text-clampography-text'
+        data-macumba-out
+      >
+      </div>
+      <figcaption>SVG</figcaption>
+    </figure>
+  </div>
+
+  <p class='flex gap-4'>
+    <a data-macumba-download download='macumba.svg' hidden>Download SVG</a>
+    <button type='button' data-macumba-copy hidden>Copy SVG</button>
+  </p>
+
+  <details>
+    <summary>Quality report</summary>
+    <pre class='overflow-x-auto' data-macumba-report></pre>
+  </details>
+</section>
+
+<script>
+  import { initMacumbaDemo } from './macumba-demo';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-macumba-demo]')) {
+    initMacumbaDemo(root);
+  }
+</script>
+
+<style>
+  .macumba-out :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+layout: '@layouts/BasicLayout.astro'
+title: 'Macumba - black magic vectorizer for silhouettes and pictograms'
+description: 'Specialized vectorizer that turns character silhouettes, mono-pictograms and flat graphics into clean, icon-ready SVG — in the browser, CLI, Python and Rust.'
+icon: 'game-icons:crystal-ball'
+created: '2026-12-27'
+updated: '2026-12-27'
+---
+
+import HeadingWithIcon from '@reusables/HeadingWithIcon.astro';
+import ImagePreview from '@reusables/ImagePreview.astro';
+import MacumbaDemo from '@components/MacumbaDemo.astro';
+
+<ImagePreview />
+
+<HeadingWithIcon icon="game-icons:crystal-ball" title="Macumba" />
+
+**Macumba** is black magic for silhouettes: a specialized vectorizer that turns character silhouettes, mono-pictograms and flat graphics into clean, icon-ready [SVG](https://en.wikipedia.org/wiki/SVG). It is not a general-purpose photo tracer — it knows its craft and does it well.
+
+Two engines share one [Rust](https://www.rust-lang.org/) core:
+
+- **Macumba Mono** — black-and-white silhouettes and mono-pictograms. One path, `fill="currentColor"`, `fill-rule="evenodd"`, square viewBox, normalized padding. [Tailwind CSS](https://tailwindcss.com/) ready: color it with `text-*`, size it with `w-*`/`h-*`.
+- **Macumba Color** — flat graphics with thick outlines: background removal, palette quantization, region tracing, outline layer on top.
+
+## Try it
+
+The demo runs entirely in your browser via [WebAssembly](https://webassembly.org/); your image never leaves your machine.
+
+<MacumbaDemo />
+
+## Use it everywhere
+
+The same core ships as:
+
+- **CLI** — batch conversion with JSON quality reports and HTML previews:
+
+```bash
+macumba mono input.png
+macumba color ./icons --jobs 0
+```
+
+- **Python** — the wheel carries the compiled Rust core via [PyO3](https://pyo3.rs/); no Pillow needed:
+
+```bash
+pip install macumba-svg
+```
+
+```python
+from macumba import convert_mono, convert_color
+```
+
+- **npm** — the WebAssembly package with TypeScript types, exactly what powers the demo above:
+
+```bash
+npm install macumba
+```
+
+- **Rust** — `macumba-core`, pure and IO-free: RGBA pixels plus config in, SVG plus quality report out.
+
+Every conversion returns a quality report: command count, SVG size, render-back IoU, topology and continuity metrics — so a whole icon collection can be gated in CI, not eyeballed one file at a time.
+
+## License
+
+Licensed under the [MIT License](https://github.com/Avaray/macumba/blob/main/LICENSE) — source on [GitHub](https://github.com/Avaray/macumba).
