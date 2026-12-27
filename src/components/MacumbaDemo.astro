@@ -65,7 +65,10 @@
       >
         Original
       </figcaption>
-      <div class='flex aspect-square items-center justify-center p-4'>
+      <div
+        class='flex aspect-square items-center justify-center p-4'
+        data-macumba-original-preview
+      >
         <img
           class='max-h-full max-w-full object-contain'
           data-macumba-src
@@ -80,12 +83,16 @@
       >
         SVG
       </figcaption>
-      {/* Mono SVG uses fill=currentColor on transparency, so the preview
-          pins white background + black color regardless of blog theme;
-          otherwise dark theme renders a white silhouette (looks inverted).
-          The downloaded SVG keeps currentColor unchanged. */}
+      {/* Mono SVG uses fill=currentColor on transparency. Preview colors
+          are detected from the uploaded image and set as inline styles in
+          macumba-demo.ts: Tailwind bg-white/text-black are not reliable
+          here because the blog theme can remap those color variables,
+          which made the silhouette look inverted. The downloaded SVG
+          keeps currentColor unchanged. */}
       <div
-        class='flex aspect-square items-center justify-center bg-white p-4 text-black'
+        class='flex aspect-square items-center justify-center p-4'
+        style='background-color:#ffffff;color:#000000'
+        data-macumba-preview
       >
         <div class='macumba-out h-full w-full' data-macumba-out></div>
       </div>
@@ -115,5 +122,7 @@
   .macumba-out :global(svg) {
     width: 100%;
     height: 100%;
+    color: inherit;
+    fill: currentColor;
   }
 </style>

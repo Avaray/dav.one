@@ -47,6 +47,91 @@ function el<T extends HTMLElement>(root: ParentNode, selector: string): T {
   return found;
 }
 
+
+type Rgb = [number, number, number];
+
+interface DetectedColors {
+  /** Dominant color along the image edges; null when edges are transparent. */
+  background: Rgb | null;
+  /** Dominant color contrasting with the background (the subject). */
+  foreground: Rgb | null;
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+function medianColor(pixels: Rgb[]): Rgb | null {
+  if (pixels.length === 0) return null;
+  return [
+    median(pixels.map((p) => p[0])),
+    median(pixels.map((p) => p[1])),
+    median(pixels.map((p) => p[2])),
+  ];
+}
+
+function luminance([r, g, b]: Rgb): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function cssColor([r, g, b]: Rgb): string {
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/**
+ * Sample the uploaded raster: background from a border frame (corners and
+ * edges), foreground from pixels that clearly contrast with it. Used to
+ * paint the SVG preview like the original instead of trusting theme
+ * colors, which can remap Tailwind's white/black and invert the preview.
+ */
+export function detectColors(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+): DetectedColors {
+  const border: Rgb[] = [];
+  const all: Rgb[] = [];
+  let borderTotal = 0;
+  let borderTransparent = 0;
+  const frame = Math.max(1, Math.round(Math.min(width, height) * 0.02));
+  const stride = Math.max(1, Math.floor(Math.sqrt((width * height) / 200000)));
+  for (let y = 0; y < height; y += stride) {
+    for (let x = 0; x < width; x += stride) {
+      const i = (y * width + x) * 4;
+      const alpha = data[i + 3];
+      const onBorder =
+        x < frame || y < frame || x >= width - frame || y >= height - frame;
+      if (onBorder) {
+        borderTotal++;
+        if (alpha < 128) borderTransparent++;
+      }
+      if (alpha < 128) continue;
+      const pixel: Rgb = [data[i], data[i + 1], data[i + 2]];
+      all.push(pixel);
+      if (onBorder) border.push(pixel);
+    }
+  }
+  const background =
+    borderTotal > 0 && borderTransparent / borderTotal > 0.5
+      ? null
+      : medianColor(border);
+  let foreground: Rgb | null;
+  if (background) {
+    const contrasting = all.filter(
+      (p) =>
+        Math.abs(p[0] - background[0]) +
+          Math.abs(p[1] - background[1]) +
+          Math.abs(p[2] - background[2]) >
+        120,
+    );
+    foreground = medianColor(contrasting);
+  } else {
+    foreground = medianColor(all);
+  }
+  return { background, foreground };
+}
+
 export function initMacumbaDemo(root: HTMLElement): void {
   const drop = el<HTMLElement>(root, "[data-macumba-drop]");
   const fileInput = el<HTMLInputElement>(root, "[data-macumba-file]");
@@ -62,6 +147,11 @@ export function initMacumbaDemo(root: HTMLElement): void {
   const monoOptions = el<HTMLElement>(root, "[data-macumba-mono-options]");
   const colorOptions = el<HTMLElement>(root, "[data-macumba-color-options]");
   const srcImg = el<HTMLImageElement>(root, "[data-macumba-src]");
+  const originalPreview = el<HTMLElement>(
+    root,
+    "[data-macumba-original-preview]",
+  );
+  const preview = el<HTMLElement>(root, "[data-macumba-preview]");
   const out = el<HTMLElement>(root, "[data-macumba-out]");
   const status = el<HTMLElement>(root, "[data-macumba-status]");
   const report = el<HTMLElement>(root, "[data-macumba-report]");
@@ -78,6 +168,49 @@ export function initMacumbaDemo(root: HTMLElement): void {
     colorOptions.hidden = engine !== "color";
   };
 
+
+  function applyPreviewColors(colors: DetectedColors, engine: Engine): void {
+    // Inline styles only: blog theme variables can remap Tailwind color
+    // utilities (bg-white/text-black), inverting the mono preview.
+    if (colors.background) {
+      originalPreview.style.backgroundColor = cssColor(colors.background);
+    } else {
+      originalPreview.style.backgroundColor = "transparent";
+    }
+    if (engine !== "mono") {
+      preview.style.backgroundColor = "#ffffff";
+      preview.style.color = "#000000";
+      out.style.color = "#000000";
+      return;
+    }
+    const { background, foreground } = colors;
+    if (background && foreground) {
+      // The mono shape is the dark class of pixels, so paint the fill
+      // with the darker detected color on the lighter one. That matches
+      // the original for both black-on-white and white-on-black inputs.
+      const dark =
+        luminance(background) < luminance(foreground) ? background : foreground;
+      const light = dark === background ? foreground : background;
+      preview.style.backgroundColor = cssColor(light);
+      preview.style.color = cssColor(dark);
+      out.style.color = cssColor(dark);
+    } else if (foreground) {
+      // Transparent background: checkerboard, subject in its own color.
+      preview.style.backgroundColor = "#ffffff";
+      preview.style.backgroundImage =
+        "repeating-conic-gradient(#dddddd 0% 25%, #ffffff 0% 50%)";
+      preview.style.backgroundSize = "24px 24px";
+      preview.style.color = cssColor(foreground);
+      out.style.color = cssColor(foreground);
+      return;
+    } else {
+      preview.style.backgroundColor = "#ffffff";
+      preview.style.color = "#000000";
+      out.style.color = "#000000";
+    }
+    preview.style.backgroundImage = "";
+  }
+
   async function convert(): Promise<void> {
     if (!currentFile) return;
     const engine = engineSelect.value as Engine;
@@ -92,6 +225,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
       if (!ctx) throw new Error("Canvas 2D is not available");
       ctx.drawImage(bitmap, 0, 0);
       const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      applyPreviewColors(detectColors(data, canvas.width, canvas.height), engine);
       const base = {
         canvasSize: Number(canvasSize.value) || 512,
         paddingRatio: (Number(padding.value) || 0) / 100,
