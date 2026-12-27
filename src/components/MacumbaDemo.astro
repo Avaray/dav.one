@@ -50,8 +50,6 @@
     </span>
   </div>
 
-  <p class='text-clampography-primary min-h-6' data-macumba-status></p>
-
   <div
     class='grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl border border-clampography-border bg-clampography-background divide-y divide-clampography-border sm:divide-y-0 sm:divide-x cursor-pointer data-[dragging=true]:border-clampography-primary data-[dragging=true]:border-2'
     title='Drop a PNG here or click to choose a file'
@@ -96,6 +94,9 @@
       </div>
     </figure>
   </div>
+
+  {/* Stats and report live under the images, not above them. */}
+  <p class='text-clampography-primary min-h-6' data-macumba-status></p>
 
   <p class='flex gap-4'>
     <a data-macumba-download download='macumba.svg' hidden>Download SVG</a>
