@@ -44,12 +44,27 @@ async function scrapePageSpeedResults(url: string = "https://dav.one"): Promise<
 
   console.log(`Fetching PageSpeed Insights for: ${url}`);
 
-  const response = await fetch(apiUrl.toString());
-  if (!response.ok) {
-    throw new Error(`PageSpeed API error: ${response.status} ${response.statusText}`);
+  // Never fail the build because an external API is down or rate-limited:
+  // fall back to zero scores (same as a missing API key) and keep the link.
+  let data: any;
+  try {
+    const response = await fetch(apiUrl.toString());
+    if (!response.ok) {
+      throw new Error(`PageSpeed API error: ${response.status} ${response.statusText}`);
+    }
+    data = await response.json();
+  } catch (error) {
+    console.warn(`Could not fetch PageSpeed results, scores will be 0: ${error}`);
+    return {
+      performance: 0,
+      accessibility: 0,
+      practices: 0,
+      seo: 0,
+      finalUrl: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(url)}`,
+      testId: null,
+      timestamp: new Date().toISOString(),
+    };
   }
-
-  const data = await response.json();
   const categories = data.lighthouseResult?.categories ?? {};
 
   // `data.id` is the canonicalized, redirect-resolved URL of the tested page
