@@ -52,23 +52,37 @@
 
   <p class='text-clampography-primary min-h-6' data-macumba-status></p>
 
-  <div class='grid grid-cols-1 sm:grid-cols-2 gap-6 items-start'>
-    <figure class='m-0 text-center'>
-      <img
-        class='w-full max-w-80 mx-auto aspect-square object-contain bg-clampography-background rounded-lg'
-        data-macumba-src
-        alt='Original raster'
-        hidden
-      />
-      <figcaption>Original</figcaption>
-    </figure>
-    <figure class='m-0 text-center'>
-      <div
-        class='macumba-out w-full max-w-80 mx-auto aspect-square bg-clampography-background rounded-lg text-clampography-text'
-        data-macumba-out
+  <div
+    class='grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl border border-clampography-border bg-clampography-background divide-y divide-clampography-border sm:divide-y-0 sm:divide-x'
+  >
+    <figure class='m-0 flex flex-col'>
+      <figcaption
+        class='border-b border-clampography-border px-4 py-2 text-center text-sm font-semibold'
       >
+        Original
+      </figcaption>
+      <div class='flex aspect-square items-center justify-center p-4'>
+        <img
+          class='max-h-full max-w-full object-contain'
+          data-macumba-src
+          alt='Original raster'
+          hidden
+        />
       </div>
-      <figcaption>SVG</figcaption>
+    </figure>
+    <figure class='m-0 flex flex-col'>
+      <figcaption
+        class='border-b border-clampography-border px-4 py-2 text-center text-sm font-semibold'
+      >
+        SVG
+      </figcaption>
+      <div class='flex aspect-square items-center justify-center p-4'>
+        <div
+          class='macumba-out h-full w-full text-clampography-text'
+          data-macumba-out
+        >
+        </div>
+      </div>
     </figure>
   </div>
 
