@@ -146,6 +146,10 @@ export function initMacumbaDemo(root: HTMLElement): void {
   );
   const monoOptions = el<HTMLElement>(root, "[data-macumba-mono-options]");
   const colorOptions = el<HTMLElement>(root, "[data-macumba-color-options]");
+  const colorWarning = el<HTMLElement>(
+    root,
+    "[data-macumba-color-warning]",
+  );
   const srcImg = el<HTMLImageElement>(root, "[data-macumba-src]");
   const originalPreview = el<HTMLElement>(
     root,
@@ -166,6 +170,9 @@ export function initMacumbaDemo(root: HTMLElement): void {
     const engine = engineSelect.value as Engine;
     monoOptions.hidden = engine !== "mono";
     colorOptions.hidden = engine !== "color";
+    // Macumba Color is a work in progress and very unstable; say so
+    // loudly whenever it is selected.
+    colorWarning.hidden = engine !== "color";
   };
 
 

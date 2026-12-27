@@ -1,6 +1,6 @@
 ---
 layout: '@layouts/BasicLayout.astro'
-title: 'Macumba - black magic vectorizer for silhouettes and pictograms'
+title: 'macumba - black magic vectorizer for silhouettes and pictograms'
 description: 'Specialized vectorizer that turns character silhouettes, mono-pictograms and flat graphics into clean, icon-ready SVG — in the browser, CLI, Python and Rust.'
 icon: 'game-icons:duality'
 created: '2026-12-27'
@@ -13,14 +13,18 @@ import MacumbaDemo from '@components/MacumbaDemo.astro';
 
 <ImagePreview />
 
-<HeadingWithIcon icon="game-icons:duality" title="Macumba" />
+<HeadingWithIcon icon="game-icons:duality" title="macumba" />
 
-**Macumba** is black magic for silhouettes: a specialized vectorizer that turns character silhouettes, mono-pictograms and flat graphics into clean, icon-ready [SVG](https://en.wikipedia.org/wiki/SVG). It is not a general-purpose photo tracer — it knows its craft and does it well.
+**macumba** is black magic for silhouettes: a specialized vectorizer that turns character silhouettes, mono-pictograms and flat graphics into clean, icon-ready [SVG](https://en.wikipedia.org/wiki/SVG). It is not a general-purpose photo tracer — it knows its craft and does it well.
+
+What it actually is: a tool built for one job — turning AI-generated silhouettes and mono-pictograms (and, experimentally, flat color graphics) into production-ready icons. AI rasters are noisy: speckles, broken edges, gray fringes and details that collapse at small sizes. macumba cleans that up, protects the white negative-space details that carry the drawing, smooths long lines so they read as drawn rather than traced, and normalizes every result into the same icon grammar: a square 512 viewBox, consistent padding and a single `currentColor` path. Each conversion also returns a quality report, and the same core runs as a batch CLI, a Python package, WebAssembly in the browser and ComfyUI nodes.
+
+How does it compare? [Potrace](https://potrace.sourceforge.net/) is the mature, general-purpose tracer for 1-bit bitmaps — in our benchmark on 22 mono graphics it is still the best pure tracer (median IoU 0.9874). [VTracer](https://github.com/visioncortex/vtracer) is a fast, general color tracer that stacks colored layers. macumba is newer and narrower: on our 24-image mono set it reached IoU 0.9893 with smaller files than Potrace on that set (4.5 KB vs 6.0 KB median), but the point is not beating general tracers everywhere — it is the specialization and the icon pipeline around it: cleanup, negative-space preservation, normalization, metrics and batch conversion. For photos and arbitrary bitmaps, use Potrace or VTracer; for building an icon collection from AI silhouettes, that is what macumba is for.
 
 Two engines share one [Rust](https://www.rust-lang.org/) core:
 
 - **Macumba Mono** — black-and-white silhouettes and mono-pictograms. One path, `fill="currentColor"`, `fill-rule="evenodd"`, square viewBox, normalized padding. [Tailwind CSS](https://tailwindcss.com/) ready: color it with `text-*`, size it with `w-*`/`h-*`.
-- **Macumba Color** — flat graphics with thick outlines: background removal, palette quantization, region tracing, outline layer on top.
+- **Macumba Color** — flat graphics with thick outlines: background removal, palette quantization, region tracing, outline layer on top. **Work in progress and very unstable** — expect rough edges, wrong regions and breaking changes while it matures.
 
 ## Try it
 

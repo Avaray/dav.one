@@ -21,7 +21,7 @@
       Engine
       <select data-macumba-engine>
         <option value='mono'>Macumba Mono</option>
-        <option value='color'>Macumba Color</option>
+        <option value='color'>Macumba Color (work in progress — unstable)</option>
       </select>
     </label>
     <label class='grid gap-1 text-sm'>
@@ -39,7 +39,7 @@
       </label>
     </span>
     <label class='flex items-center gap-2 text-sm self-end pb-1'>
-      <input type='checkbox' data-macumba-preserve-framing />
+      <input type='checkbox' checked data-macumba-preserve-framing />
       Preserve framing
     </label>
     <span data-macumba-color-options hidden>
@@ -49,6 +49,17 @@
       </label>
     </span>
   </div>
+
+  <p
+    class='mt-4 rounded-xl border border-clampography-primary px-4 py-3 text-sm'
+    data-macumba-color-warning
+    hidden
+  >
+    <strong>Macumba Color is a work in progress and very unstable.</strong>
+    It is still being built: expect rough edges, wrong regions, colors leaking
+    outside outlines and results that change between versions. Macumba Mono is
+    the stable engine.
+  </p>
 
   <div
     class='grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl border border-clampography-border bg-clampography-background divide-y divide-clampography-border sm:divide-y-0 sm:divide-x cursor-pointer data-[dragging=true]:border-clampography-primary data-[dragging=true]:border-2'
