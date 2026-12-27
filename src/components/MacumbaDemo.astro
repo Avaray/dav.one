@@ -8,17 +8,13 @@
   class='border border-clampography-border bg-clampography-surface rounded-2xl p-6 my-8'
   data-macumba-demo
 >
-  <div
-    class='border-2 border-dashed border-clampography-border rounded-xl p-8 text-center cursor-pointer data-[dragging=true]:border-clampography-primary'
-    data-macumba-drop
-  >
-    <p><strong>Drop a PNG here</strong> or choose a file.</p>
-    <p>
-      Mono-pictograms and flat graphics work best. The conversion runs
-      locally in your browser — nothing is uploaded.
-    </p>
-    <input type='file' accept='image/*' data-macumba-file />
-  </div>
+  <p class='mt-0'>
+    A sample image is loaded by default. <strong>Drop your own PNG onto the
+    images below</strong> or click them to choose a file. Mono-pictograms and
+    flat graphics work best; the conversion runs locally in your browser —
+    nothing is uploaded.
+  </p>
+  <input type='file' accept='image/*' data-macumba-file hidden />
 
   <div class='flex flex-wrap gap-4 mt-4'>
     <label class='grid gap-1 text-sm'>
@@ -57,7 +53,9 @@
   <p class='text-clampography-primary min-h-6' data-macumba-status></p>
 
   <div
-    class='grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl border border-clampography-border bg-clampography-background divide-y divide-clampography-border sm:divide-y-0 sm:divide-x'
+    class='grid grid-cols-1 sm:grid-cols-2 overflow-hidden rounded-xl border border-clampography-border bg-clampography-background divide-y divide-clampography-border sm:divide-y-0 sm:divide-x cursor-pointer data-[dragging=true]:border-clampography-primary data-[dragging=true]:border-2'
+    title='Drop a PNG here or click to choose a file'
+    data-macumba-drop
   >
     <figure class='m-0 flex flex-col'>
       <figcaption

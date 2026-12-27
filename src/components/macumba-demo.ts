@@ -284,9 +284,9 @@ export function initMacumbaDemo(root: HTMLElement): void {
     delete drop.dataset.dragging;
     handle(event.dataTransfer?.files[0]);
   });
-  drop.addEventListener("click", (event) => {
-    if (event.target === drop) fileInput.click();
-  });
+  // No separate file field: the original/SVG block itself is the drop
+  // target, and clicking it opens the file picker as a bonus.
+  drop.addEventListener("click", () => fileInput.click());
   for (const control of [engineSelect, canvasSize, padding, cleanup, maxColors, preserveFraming]) {
     control.addEventListener("change", () => {
       syncOptions();
@@ -300,4 +300,24 @@ export function initMacumbaDemo(root: HTMLElement): void {
     });
   });
   syncOptions();
+
+  // Load the vendored sample (miner, crystal, lanterns — black-on-white
+  // and white-on-black zones) so the demo converts something immediately,
+  // unless the visitor already dropped their own file meanwhile.
+  status.textContent = "Loading sample…";
+  void import("./macumba-sample")
+    .then(({ macumbaSampleBase64, macumbaSampleName }) => {
+      if (currentFile) return;
+      const binary = atob(macumbaSampleBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      handle(
+        new File([bytes], macumbaSampleName, { type: "image/png" }),
+      );
+    })
+    .catch((error) => {
+      if (!currentFile) {
+        status.textContent = `Sample failed to load: ${String(error)}`;
+      }
+    });
 }
