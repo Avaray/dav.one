@@ -55,6 +55,10 @@ export function initMacumbaDemo(root: HTMLElement): void {
   const padding = el<HTMLInputElement>(root, "[data-macumba-padding]");
   const cleanup = el<HTMLInputElement>(root, "[data-macumba-cleanup]");
   const maxColors = el<HTMLInputElement>(root, "[data-macumba-max-colors]");
+  const preserveFraming = el<HTMLInputElement>(
+    root,
+    "[data-macumba-preserve-framing]",
+  );
   const monoOptions = el<HTMLElement>(root, "[data-macumba-mono-options]");
   const colorOptions = el<HTMLElement>(root, "[data-macumba-color-options]");
   const srcImg = el<HTMLImageElement>(root, "[data-macumba-src]");
@@ -91,6 +95,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
       const base = {
         canvasSize: Number(canvasSize.value) || 512,
         paddingRatio: (Number(padding.value) || 0) / 100,
+        preserveFraming: preserveFraming.checked,
       };
       const started = performance.now();
       const result =
@@ -148,7 +153,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
   drop.addEventListener("click", (event) => {
     if (event.target === drop) fileInput.click();
   });
-  for (const control of [engineSelect, canvasSize, padding, cleanup, maxColors]) {
+  for (const control of [engineSelect, canvasSize, padding, cleanup, maxColors, preserveFraming]) {
     control.addEventListener("change", () => {
       syncOptions();
       void convert();

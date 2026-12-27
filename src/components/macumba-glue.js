@@ -1,4 +1,4 @@
-// wasm-bindgen glue for Macumba 0.1.0 (vendored until the npm package is published).
+/* @ts-self-types="./macumba_wasm.d.ts" */
 
 /**
  * Convert a flat color RGBA raster to SVG. `config` is a partial
@@ -131,7 +131,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./macumba_bg.js": import0,
+        "./macumba_wasm_bg.js": import0,
     };
 }
 
@@ -362,7 +362,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('macumba_bg.wasm', import.meta.url);
+        module_or_path = new URL('macumba_wasm_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 
