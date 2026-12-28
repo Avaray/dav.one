@@ -24,7 +24,7 @@
         "astro": "^7.5.3",
         "astro-iconify-component": "^0.1.0-beta.4",
         "clampography": "^2.1.1",
-        "macumba": "^0.2.0",
+        "macumba": "^0.2.1",
         "marked": "^18.4.4",
         "playwright": "^1.66.1",
         "react": "^19.3.1",
