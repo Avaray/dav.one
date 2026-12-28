@@ -156,6 +156,10 @@ export function initMacumbaDemo(root: HTMLElement): void {
   const copy = el<HTMLButtonElement>(root, "[data-macumba-copy]");
 
   let currentFile: File | null = null;
+  // True once the visitor drops/picks their own file; until then the
+  // demo shows a per-engine sample (miner for Mono, ramen for Color)
+  // and switching engines swaps the sample.
+  let userProvided = false;
   let currentSvg = "";
   let downloadUrl: string | null = null;
 
@@ -271,12 +275,31 @@ export function initMacumbaDemo(root: HTMLElement): void {
     }
   }
 
-  function handle(file: File | undefined): void {
+  function handle(file: File | undefined, fromUser = true): void {
     if (!file) return;
+    if (fromUser) userProvided = true;
     currentFile = file;
     srcImg.src = URL.createObjectURL(file);
     srcImg.hidden = false;
     void convert();
+  }
+
+  async function loadSample(engine: Engine): Promise<void> {
+    const sample =
+      engine === "color"
+        ? await import("./macumba-sample-color").then((m) => ({
+            base64: m.macumbaColorSampleBase64,
+            name: m.macumbaColorSampleName,
+          }))
+        : await import("./macumba-sample").then((m) => ({
+            base64: m.macumbaSampleBase64,
+            name: m.macumbaSampleName,
+          }));
+    if (userProvided) return;
+    const binary = atob(sample.base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    handle(new File([bytes], sample.name, { type: "image/png" }), false);
   }
 
   fileInput.addEventListener("change", () => handle(fileInput.files?.[0]));
@@ -293,7 +316,13 @@ export function initMacumbaDemo(root: HTMLElement): void {
   // No separate file field: the original/SVG block itself is the drop
   // target, and clicking it opens the file picker as a bonus.
   drop.addEventListener("click", () => fileInput.click());
-  for (const control of [engineSelect, canvasSize, padding, cleanup, maxColors, preserveFraming, duotone, duotoneOpacity]) {
+  engineSelect.addEventListener("change", () => {
+    syncOptions();
+    // Without a user file, each engine shows its own sample.
+    if (userProvided) void convert();
+    else void loadSample(engineSelect.value as Engine);
+  });
+  for (const control of [canvasSize, padding, cleanup, maxColors, preserveFraming, duotone, duotoneOpacity]) {
     control.addEventListener("change", () => {
       syncOptions();
       void convert();
@@ -311,19 +340,9 @@ export function initMacumbaDemo(root: HTMLElement): void {
   // and white-on-black zones) so the demo converts something immediately,
   // unless the visitor already dropped their own file meanwhile.
   status.textContent = "Loading sample…";
-  void import("./macumba-sample")
-    .then(({ macumbaSampleBase64, macumbaSampleName }) => {
-      if (currentFile) return;
-      const binary = atob(macumbaSampleBase64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      handle(
-        new File([bytes], macumbaSampleName, { type: "image/png" }),
-      );
-    })
-    .catch((error) => {
-      if (!currentFile) {
-        status.textContent = `Sample failed to load: ${String(error)}`;
-      }
-    });
+  void loadSample("mono").catch((error) => {
+    if (!currentFile) {
+      status.textContent = `Sample failed to load: ${String(error)}`;
+    }
+  });
 }
