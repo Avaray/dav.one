@@ -124,19 +124,6 @@ export function initMacumbaDemo(root: HTMLElement): void {
     root,
     "[data-macumba-preserve-framing]",
   );
-  const duotone = el<HTMLInputElement>(root, "[data-macumba-duotone]");
-  const duotoneOpacity = el<HTMLInputElement>(
-    root,
-    "[data-macumba-duotone-opacity]",
-  );
-  const duotoneOptions = el<HTMLElement>(
-    root,
-    "[data-macumba-duotone-options]",
-  );
-  const duotoneOpacityLabel = el<HTMLElement>(
-    root,
-    "[data-macumba-duotone-opacity-label]",
-  );
   const monoOptions = el<HTMLElement>(root, "[data-macumba-mono-options]");
   const colorOptions = el<HTMLElement>(root, "[data-macumba-color-options]");
   const colorWarning = el<HTMLElement>(
@@ -166,10 +153,6 @@ export function initMacumbaDemo(root: HTMLElement): void {
   const syncOptions = () => {
     const engine = engineSelect.value as Engine;
     monoOptions.hidden = engine !== "mono";
-    // Duotone is a Mono mode: same geometry, fill at low opacity plus
-    // an outline stroke, both currentColor.
-    duotoneOptions.hidden = engine !== "mono";
-    duotoneOpacityLabel.hidden = !duotone.checked;
     colorOptions.hidden = engine !== "color";
     // Macumba Color is a work in progress and very unstable; say so
     // loudly whenever it is selected.
@@ -246,8 +229,6 @@ export function initMacumbaDemo(root: HTMLElement): void {
               ...base,
               minComponentArea: Number(cleanup.value) || 0,
               minHoleArea: Number(cleanup.value) || 0,
-              duotone: duotone.checked,
-              duotoneOpacity: Number(duotoneOpacity.value) || 0.2,
             })
           : macumba.convertColor(new Uint8Array(data), canvas.width, canvas.height, {
               ...base,
@@ -322,7 +303,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
     if (userProvided) void convert();
     else void loadSample(engineSelect.value as Engine);
   });
-  for (const control of [canvasSize, padding, cleanup, maxColors, preserveFraming, duotone, duotoneOpacity]) {
+  for (const control of [canvasSize, padding, cleanup, maxColors, preserveFraming]) {
     control.addEventListener("change", () => {
       syncOptions();
       void convert();
