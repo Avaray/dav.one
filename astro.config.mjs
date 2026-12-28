@@ -28,6 +28,13 @@ export default defineConfig({
       tailwindcss(),
       qrcode(),
     ],
+    optimizeDeps: {
+      // macumba is a wasm-pack (web target) package: its init() fetches
+      // macumba_bg.wasm relative to the glue module, which breaks when
+      // Vite pre-bundles the dependency in dev. The production build
+      // emits the .wasm as an asset either way.
+      exclude: ["macumba"],
+    },
     build: {
       rollupOptions: {
         onwarn(warning, warn) {

@@ -1,41 +1,21 @@
 // Client-side Macumba demo logic. Framework-agnostic: the Astro component
 // renders the markup, this script wires it up and lazy-loads the WASM
-// module only when a conversion runs. The binary is vendored as base64
-// (macumba-wasm.ts) until the `macumba` npm package is published.
+// module from the `macumba` npm package only when a conversion runs.
 // The browser decodes the image via Canvas; nothing is uploaded.
 
 type Engine = "mono" | "color";
-
-interface MacumbaModule {
-  default: (input?: unknown) => Promise<unknown>;
-  convertMono: (
-    rgba: Uint8Array,
-    width: number,
-    height: number,
-    config?: Record<string, unknown>,
-  ) => { svg: string; report: Record<string, unknown> };
-  convertColor: (
-    rgba: Uint8Array,
-    width: number,
-    height: number,
-    config?: Record<string, unknown>,
-  ) => { svg: string; report: Record<string, unknown> };
-  version: () => string;
-}
+type MacumbaModule = typeof import("macumba");
 
 let modulePromise: Promise<MacumbaModule> | null = null;
 
 function loadMacumba(): Promise<MacumbaModule> {
   modulePromise ??= (async () => {
-    const [glue, { macumbaWasmBase64 }] = await Promise.all([
-      import("./macumba-glue.js"),
-      import("./macumba-wasm"),
-    ]);
-    const mod = glue as unknown as MacumbaModule;
-    const binary = atob(macumbaWasmBase64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    await mod.default({ module_or_path: bytes });
+    const mod = await import("macumba");
+    // wasm-pack (web target) init: fetches macumba_bg.wasm next to the
+    // glue module. Vite emits it as a build asset; in dev the package is
+    // excluded from optimizeDeps (see astro.config.mjs) so the relative
+    // URL keeps resolving into node_modules.
+    await mod.default();
     return mod;
   })();
   return modulePromise;

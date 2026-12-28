@@ -15,6 +15,7 @@
         "astro": "^7.5.3",
         "astro-iconify-component": "^0.1.0-beta.4",
         "clampography": "^2.1.1",
+        "macumba": "^0.1.1",
         "marked": "^18.4.4",
         "playwright": "^1.66.1",
         "react": "^19.3.1",
@@ -505,6 +506,8 @@
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
     "lru-cache": ["lru-cache@11.5.3", "", {}, "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg=="],
+
+    "macumba": ["macumba@0.1.1", "", {}, "sha512-ruVl/hZ081BtU5qEMgCif42gy2dqMaFZcNs8cXZ8nWpGZESfDWzWsokJV+/ykvfa6p9+cWH1Dy1RMSHDG44deQ=="],
 
     "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
 
