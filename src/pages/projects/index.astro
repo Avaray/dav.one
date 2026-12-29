@@ -4,7 +4,11 @@ import { getCollection } from 'astro:content';
 import PageLayout from '@/layouts/PageLayout.astro';
 import IndexEntry from '@components/reusables/IndexEntry.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.id.localeCompare(b.id));
+const projects = (await getCollection('projects')).sort((a, b) => {
+  const dateA = new Date(a.data.updated || a.data.created).getTime();
+  const dateB = new Date(b.data.updated || b.data.created).getTime();
+  return dateB - dateA || a.id.localeCompare(b.id);
+});
 ---
 
 <PageLayout
