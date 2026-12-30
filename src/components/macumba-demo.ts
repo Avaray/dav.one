@@ -6,19 +6,37 @@
 type Engine = "mono" | "color";
 type MacumbaModule = typeof import("macumba");
 
-let modulePromise: Promise<MacumbaModule> | null = null;
+// Highest published release of each minor line. The latest (0.3.0) is
+// bundled from the npm dependency; older engines load on demand from
+// the jsDelivr CDN so visitors can compare how the tracing evolved.
+// All three expose the same convertMono/convertColor API.
+export const MACUMBA_VERSIONS = ["0.3.0", "0.2.2", "0.1.1"] as const;
+export type MacumbaVersion = (typeof MACUMBA_VERSIONS)[number];
 
-function loadMacumba(): Promise<MacumbaModule> {
-  modulePromise ??= (async () => {
-    const mod = await import("macumba");
-    // wasm-pack (web target) init: fetches macumba_bg.wasm next to the
-    // glue module. Vite emits it as a build asset; in dev the package is
-    // excluded from optimizeDeps (see astro.config.mjs) so the relative
-    // URL keeps resolving into node_modules.
-    await mod.default();
-    return mod;
-  })();
-  return modulePromise;
+const modulePromises = new Map<MacumbaVersion, Promise<MacumbaModule>>();
+
+function loadMacumba(version: MacumbaVersion): Promise<MacumbaModule> {
+  let promise = modulePromises.get(version);
+  if (!promise) {
+    promise = (async () => {
+      const mod: MacumbaModule =
+        version === "0.3.0"
+          ? await import("macumba")
+          : await import(
+              /* @vite-ignore */
+              `https://cdn.jsdelivr.net/npm/macumba@${version}/pkg/macumba.js`
+            );
+      // wasm-pack (web target) init: fetches macumba_bg.wasm next to
+      // the glue module. For the bundled build Vite emits it as an
+      // asset (in dev the package is excluded from optimizeDeps, see
+      // astro.config.mjs); for CDN builds the relative URL resolves
+      // on jsDelivr, which serves the .wasm with CORS headers.
+      await mod.default();
+      return mod;
+    })();
+    modulePromises.set(version, promise);
+  }
+  return promise;
 }
 
 function el<T extends HTMLElement>(root: ParentNode, selector: string): T {
@@ -116,6 +134,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
   const drop = el<HTMLElement>(root, "[data-macumba-drop]");
   const fileInput = el<HTMLInputElement>(root, "[data-macumba-file]");
   const engineSelect = el<HTMLSelectElement>(root, "[data-macumba-engine]");
+  const versionSelect = el<HTMLSelectElement>(root, "[data-macumba-version]");
   const canvasSize = el<HTMLInputElement>(root, "[data-macumba-canvas]");
   const padding = el<HTMLInputElement>(root, "[data-macumba-padding]");
   const cleanup = el<HTMLInputElement>(root, "[data-macumba-cleanup]");
@@ -207,7 +226,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
     const engine = engineSelect.value as Engine;
     status.textContent = "Casting…";
     try {
-      const macumba = await loadMacumba();
+      const macumba = await loadMacumba(versionSelect.value as MacumbaVersion);
       const bitmap = await createImageBitmap(currentFile);
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
@@ -303,6 +322,7 @@ export function initMacumbaDemo(root: HTMLElement): void {
     if (userProvided) void convert();
     else void loadSample(engineSelect.value as Engine);
   });
+  versionSelect.addEventListener("change", () => void convert());
   for (const control of [canvasSize, padding, cleanup, maxColors, preserveFraming]) {
     control.addEventListener("change", () => {
       syncOptions();
