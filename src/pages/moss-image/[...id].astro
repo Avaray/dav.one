@@ -1,0 +1,30 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import MossImageLayout from '@layouts/MossImageLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('mossImage', ({ data }) => {
+    const hideDrafts =
+      import.meta.env.PROD || String(import.meta.env.PRODUCTION_BUILD) === 'true';
+    return hideDrafts ? data.draft !== true : true;
+  });
+  return pages.map((entry) => ({
+    // src/moss-image/index.mdx is the hub at /moss-image/;
+    // src/moss-image/<topic>.mdx (or <topic>/index.mdx) is
+    // /moss-image/<topic>/.
+    params: { id: entry.id === 'index' ? undefined : entry.id },
+    props: { entry },
+  }));
+}
+
+type Props = {
+  entry: CollectionEntry<'mossImage'>;
+};
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<MossImageLayout entry={entry}>
+  <Content />
+</MossImageLayout>
