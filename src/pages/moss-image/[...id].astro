@@ -1,6 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
-import MossImageLayout from '@layouts/MossImageLayout.astro';
+import GuideLayout from '@layouts/GuideLayout.astro';
 
 export async function getStaticPaths() {
   const pages = await getCollection('mossImage', ({ data }) => {
@@ -25,6 +25,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<MossImageLayout entry={entry}>
+<GuideLayout collection='mossImage' basePath='/moss-image' navLabel='MOSS-Image' entry={entry}>
   <Content />
-</MossImageLayout>
+</GuideLayout>

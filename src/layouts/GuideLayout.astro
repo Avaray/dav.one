@@ -1,0 +1,77 @@
+---
+import { type CollectionKey, getCollection } from 'astro:content';
+
+import Footer from '@components/Footer.astro';
+import Head from '@components/Head.astro';
+import HeaderTemp from '@/components/HeaderTemp.astro';
+import Main from '@components/Main.astro';
+import ThemeSwitcher from '@components/ThemeSwitcher.astro';
+import ThemeWrapper from '@components/ThemeWrapper.astro';
+
+// Universal layout for guide sections: a hub page (`index`) plus topic
+// subpages, e.g. /moss-image/ and /moss-image/<topic>/. A guide section is
+// its own content collection whose entries carry `title`, `description`,
+// and optionally `draft` and `order`; the navigation is generated from the
+// collection in `order` sequence, with drafts hidden in production builds.
+// To add a guide for another model, define its collection and a
+// src/pages/<basePath>/[...id].astro route that renders this layout with
+// that collection, base path, and navigation label.
+interface GuideEntry {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    draft?: boolean;
+    order?: number;
+  };
+}
+
+interface Props {
+  collection: CollectionKey;
+  basePath: string;
+  navLabel: string;
+  entry: GuideEntry;
+}
+
+const { collection, basePath, navLabel, entry } = Astro.props;
+const { title, description } = entry.data;
+
+const hideDrafts =
+  import.meta.env.PROD || String(import.meta.env.PRODUCTION_BUILD) === 'true';
+const pages = ((await getCollection(collection)) as unknown as GuideEntry[])
+  .filter((page) => (hideDrafts ? page.data.draft !== true : true))
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const root = basePath.endsWith('/') ? basePath : `${basePath}/`;
+const href = (id: string) => (id === 'index' ? root : `${root}${id}/`);
+---
+
+<!doctype html>
+<html lang='en'>
+  <Head title={title} description={description} />
+  <body class='m-0 p-0'>
+    <div class='max-w-5xl mx-auto p-2.5'>
+      <ThemeWrapper>
+        <HeaderTemp />
+        <Main>
+          <ThemeSwitcher />
+          <nav aria-label={navLabel}>
+            <ul>
+              {
+                pages.map((page) => (
+                  <li>
+                    <a href={href(page.id)} aria-current={page.id === entry.id ? 'page' : undefined}>
+                      {page.data.title}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+          <h1>{title}</h1>
+          <slot />
+        </Main>
+        <Footer />
+      </ThemeWrapper>
+    </div>
+  </body>
+</html>
