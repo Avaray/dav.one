@@ -11,8 +11,16 @@ const articles = await getCollection('articles', ({ data }) => {
   return hideDrafts ? data.draft !== true : true;
 });
 const projects = await getCollection('projects');
+// Only the guide hub (/moss-image/) is listed on the homepage; its
+// topic subpages stay unlisted. Draft filtering matches articles, so
+// the hub appears here only once it is published.
+const mossImageHub = await getCollection('mossImage', ({ id, data }) => {
+  const hideDrafts =
+    import.meta.env.PROD || String(import.meta.env.PRODUCTION_BUILD) === 'true';
+  return id === 'index' && (hideDrafts ? data.draft !== true : true);
+});
 
-const entries = [...articles, ...projects];
+const entries = [...articles, ...projects, ...mossImageHub];
 
 const sortedEntries = entries.sort((a, b) => {
   const dateA = new Date(a.data.updated || a.data.created).getTime();

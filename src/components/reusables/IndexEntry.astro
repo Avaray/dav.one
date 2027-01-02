@@ -3,14 +3,16 @@ import type { CollectionEntry } from 'astro:content';
 import Icon from '@reusables/AppIcon.astro';
 
 interface Props {
-  entry: CollectionEntry<'articles'> | CollectionEntry<'projects'>;
+  entry: CollectionEntry<'articles'> | CollectionEntry<'projects'> | CollectionEntry<'mossImage'>;
 }
 
 const { entry } = Astro.props;
 const icon = 'icon' in entry.data ? entry.data.icon : undefined;
+// The moss-image hub entry id is 'index'; its URL is the section root.
+const href = entry.collection === 'mossImage' ? '/moss-image/' : `/${entry.id}/`;
 ---
 
-<a href={`/${entry.id}/`} aria-label={entry.data.title} class='block no-underline py-4'>
+<a href={href} aria-label={entry.data.title} class='block no-underline py-4'>
   <div class='flex flex-row gap-2'>
     {
       icon && (

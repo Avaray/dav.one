@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="currentColor" aria-hidden="true">
+  <g transform="translate(8 41) scale(0.984615)">
+    <path d="M166 6 Q170 0 178 0 L210 0 Q220 0 225 9 L231 20 L231 283 Q231 292 224 296 L217 300 L188 300 Q179 300 174 293 L168 285 L168 119 L68 308 Q63 320 50 320 L8 320 Q0 320 2 312 Z"/>
+    <rect x="322" y="0" width="32" height="32" rx="6"/>
+    <rect x="358" y="0" width="32" height="32" rx="6"/>
+    <rect x="286" y="36" width="32" height="32" rx="6"/>
+    <rect x="322" y="36" width="32" height="32" rx="6"/>
+    <rect x="358" y="36" width="32" height="32" rx="6"/>
+    <rect x="286" y="72" width="32" height="32" rx="6"/>
+    <rect x="322" y="72" width="32" height="32" rx="6"/>
+    <rect x="358" y="72" width="32" height="32" rx="6"/>
+    <rect x="250" y="108" width="32" height="32" rx="6"/>
+    <rect x="286" y="108" width="32" height="32" rx="6"/>
+    <rect x="322" y="108" width="32" height="32" rx="6"/>
+    <rect x="358" y="108" width="32" height="32" rx="6"/>
+    <rect x="250" y="144" width="32" height="32" rx="6"/>
+    <rect x="286" y="144" width="32" height="32" rx="6"/>
+    <rect x="322" y="144" width="32" height="32" rx="6"/>
+    <rect x="358" y="144" width="32" height="32" rx="6"/>
+    <rect x="250" y="180" width="32" height="32" rx="6"/>
+    <rect x="322" y="180" width="32" height="32" rx="6"/>
+    <rect x="358" y="180" width="32" height="32" rx="6"/>
+    <rect x="250" y="216" width="32" height="32" rx="6"/>
+    <rect x="322" y="216" width="32" height="32" rx="6"/>
+    <rect x="358" y="216" width="32" height="32" rx="6"/>
+    <rect x="322" y="252" width="32" height="32" rx="6"/>
+    <rect x="358" y="252" width="32" height="32" rx="6"/>
+    <rect x="322" y="288" width="32" height="32" rx="6"/>
+    <rect x="358" y="288" width="32" height="32" rx="6"/>
+  </g>
+</svg>
