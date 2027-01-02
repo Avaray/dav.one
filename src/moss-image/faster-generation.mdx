@@ -1,0 +1,61 @@
+---
+title: "Faster MOSS-Image generation without losing quality"
+description: "How to speed up MOSS-Image in ComfyUI: the 25-step template, Turbo LoRA at 8 steps, four-step options, and where each one starts to cost quality."
+created: "2027-01-02T09:56:00Z"
+author: "Dawid Wasowski"
+draft: true
+order: 1
+---
+
+MOSS-Image is slow at its quality baseline: at least 50 steps, CFG 3.0, Euler, shift 5.0. That baseline is for the final image, not for exploring. This page is about the steps in between: how to generate much faster while keeping quality where it matters, including Turbo LoRA setups. My own ready-made workflow for this page will be attached here once it is tested.
+
+## The speed ladder
+
+| Setup                       | Steps | CFG | Use it for                                    |
+| --------------------------- | ----- | --- | --------------------------------------------- |
+| OpenMOSS quality baseline   | 50+   | 3.0 | Final image, text, layout, maximum detail     |
+| Fast ComfyUI template       | 25    | 2.5 | Everyday generation, most prompts             |
+| Turbo LoRA (8-step)         | 8     | 1.0 | Seed selection, drafts, iterating on a prompt |
+| Four-step LoRA / Moss-Frame | 4     | 1.0 | Fast previews, checking composition           |
+
+Each step down roughly halves the sampling time, but the quality cost is not linear. Going from 50 to 25 steps is barely visible on most prompts. Going from 25 to 8 with a good Turbo LoRA is visible mainly in fine detail, skin texture and small text. Four steps is a preview tool: composition and colours are there, detail is not.
+
+The practical workflow is: explore at 8 steps, pick the seed and prompt that work, then re-run the winner at 25 or 50 steps. The composition will not be identical between turbo and the full model, so treat the turbo result as a sketch of the idea, not a promise of the final frame.
+
+## Turbo LoRA: one distillation, its own settings
+
+A Turbo LoRA is a distillation: it teaches the model to produce in 4–12 steps what normally takes 25–50. Every distillation is tied to a specific checkpoint and has its own steps, CFG, scheduler, shift and strength. There is no universal turbo recipe, and stacking two turbo LoRAs because each one is fast on its own is a common cause of blurry results.
+
+Two documented starting points:
+
+- **lodestones (SFT):** 8 steps, CFG 1.0, shift 5.0. Strength 1.0 for `lora.safetensors`, 0.7 for `lora_latest.safetensors`.
+- **HaDeS Turbo Faithful (Base):** 8 steps, CFG 2.0, shift 9.0, Euler/`simple`, SLG off.
+
+At CFG 1.0 the negative prompt has no practical effect. If something must not appear, say it in the positive prompt instead. Also check that the LoRA matches your checkpoint: an SFT turbo LoRA on Base (or the reverse) is the first thing to suspect when turbo output looks soft.
+
+If turbo gives blur, check in this order: Base/SFT match, exact LoRA file, strength, steps, CFG, scheduler. Only then test realism or detail LoRAs on top. A style LoRA can sit under the turbo LoRA in the chain (`UNETLoader → style LoRA → turbo LoRA → sampler`), typically at strength 0.8–1.0, but test it: some styles survive 8 steps, some do not.
+
+Moss-Frame is the checkpoint alternative: a community INT8 checkpoint generating in four steps at CFG 1.0, Euler/`simple`. It still needs the Qwen3.5 encoder and the FLUX.2 VAE, and its licence needs checking on the model card before commercial use.
+
+## Speed without a LoRA
+
+- **INT8 instead of BF16.** The INT8 DiT is about 5.41 GB against 10.16 GB for BF16, and measured quality is close. On cards where BF16 forces offloading, INT8 is not just smaller, it is faster end to end. Keep BF16 for finals if your card holds it comfortably.
+- **Resolution.** Generate drafts at about 1 MP and finals at 1.5–2 MP. Sampling cost grows with pixel count, so this is the cheapest speed there is. Keep sides divisible by 16.
+- **Prompt enhancer off for iteration.** Once the prompt is written, the enhancer only adds time and changes wording between runs. Turn it off while comparing seeds or settings.
+- **Batch for seed hunting.** Several images in one batch share the model loading and text encoding. For pure seed selection at 8 steps this beats queueing single images.
+
+## Keeping quality at speed
+
+- Small text and hands are the first casualties of few-step generation. If the image contains text that must be readable, go back to 25–50 steps for the final.
+- Photorealism suffers more than anime at 8 steps: skin texture and fine hair go soft first. Use turbo to find the shot, the full model to finish it.
+- Compare on the same seed and prompt, one change at a time. A turbo setup that looks great on one prompt can fall apart on another; judge it on a small set, not a single image.
+
+## Workflow
+
+The downloadable ComfyUI workflow for this page is being tested and will be attached here. It will contain the 8-step Turbo LoRA chain next to the 25-step template setup, so both can be compared on the same prompt and seed.
+
+## Sources
+
+- [Turbo overview](https://mossimage.org/turbo/)
+- [Community realism and turbo settings](https://www.reddit.com/r/StableDiffusion/comments/1xf5i17/moss_turbo_without_the_blur_for_realism/)
+- [Turbo LoRA findings](https://www.reddit.com/r/StableDiffusion/comments/1ypormc/what_i_learned_making_turbo_loras_for_mossimage/)
